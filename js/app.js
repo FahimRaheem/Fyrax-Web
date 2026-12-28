@@ -901,6 +901,32 @@
 
     const regForm = document.getElementById("registerForm");
     if (regForm) {
+      // Auto-update postcode and suburb example when Australian state changes
+      const stateSelect = document.getElementById("regState");
+      const postcodeInput = document.getElementById("regPostcode");
+      const suburbInput = document.getElementById("regSuburb");
+      const STATE_DEFAULTS = {
+        VIC: { postcode: "3000", suburb: "Melbourne" },
+        NSW: { postcode: "2000", suburb: "Sydney" },
+        QLD: { postcode: "4000", suburb: "Brisbane" },
+        WA: { postcode: "6000", suburb: "Perth" },
+        SA: { postcode: "5000", suburb: "Adelaide" },
+        TAS: { postcode: "7000", suburb: "Hobart" },
+        ACT: { postcode: "2600", suburb: "Canberra" },
+        NT: { postcode: "0800", suburb: "Darwin" }
+      };
+      if (stateSelect && postcodeInput) {
+        const syncStateFields = () => {
+          const info = STATE_DEFAULTS[stateSelect.value];
+          if (!info) return;
+          postcodeInput.value = info.postcode;
+          postcodeInput.placeholder = info.postcode;
+          if (suburbInput) suburbInput.placeholder = info.suburb;
+        };
+        stateSelect.addEventListener("change", syncStateFields);
+        syncStateFields();
+      }
+
       regForm.addEventListener("submit", (e) => {
         e.preventDefault();
         const pw = document.getElementById("regPassword").value;
