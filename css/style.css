@@ -2316,23 +2316,92 @@ body:not(.auth-body) {
     radial-gradient(ellipse 620px 420px at 90% 85%, rgba(14, 165, 233, 0.12) 0%, transparent 70%);
 }
 
-/* Small section labels to categorise dashboard parts with clean spacing */
+/* Categorised dashboard section containers with clear visual separation & gaps */
+.dash-section {
+  margin-top: 32px;
+  padding: 20px;
+  border-radius: 20px;
+  border: 1px solid rgba(203, 213, 225, 0.55);
+  background: rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(8px);
+}
+
+.dash-sec-overview {
+  margin-top: 24px;
+  background: linear-gradient(145deg, rgba(239, 246, 255, 0.72) 0%, rgba(255, 255, 255, 0.48) 100%);
+  border-color: rgba(147, 197, 253, 0.55);
+}
+
+.dash-sec-sensors {
+  background: linear-gradient(145deg, rgba(240, 249, 255, 0.72) 0%, rgba(255, 255, 255, 0.48) 100%);
+  border-color: rgba(125, 211, 252, 0.55);
+}
+
+.dash-sec-trends {
+  background: linear-gradient(145deg, rgba(245, 243, 255, 0.70) 0%, rgba(255, 255, 255, 0.48) 100%);
+  border-color: rgba(196, 181, 253, 0.55);
+}
+
 .dash-section-label {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 8px;
-  margin: 22px 0 10px;
-  font-size: 0.74rem;
+  margin: 0 0 16px;
+  font-size: 0.76rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--text-secondary);
+}
+
+.dash-section-label::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(148, 163, 184, 0.30);
+  margin-left: 6px;
 }
 
 .dash-section-dot {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: var(--indigo);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  flex-shrink: 0;
+}
+
+.dash-sec-overview .dash-section-label { color: #1D4ED8; }
+.dash-sec-overview .dash-section-dot { background: #2563EB; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18); }
+.dash-sec-overview .dash-section-label::after { background: rgba(37, 99, 235, 0.22); }
+
+.dash-sec-sensors .dash-section-label { color: #0369A1; }
+.dash-sec-sensors .dash-section-dot { background: #0EA5E9; box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.18); }
+.dash-sec-sensors .dash-section-label::after { background: rgba(14, 165, 233, 0.22); }
+
+.dash-sec-trends .dash-section-label { color: #6D28D9; }
+.dash-sec-trends .dash-section-dot { background: #7C3AED; box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.18); }
+.dash-sec-trends .dash-section-label::after { background: rgba(124, 58, 237, 0.22); }
+
+/* Dark mode support for dashboard section containers */
+[data-theme="dark"] .dash-sec-overview {
+  background: rgba(30, 58, 138, 0.14);
+  border-color: rgba(59, 130, 246, 0.28);
+}
+[data-theme="dark"] .dash-sec-sensors {
+  background: rgba(12, 74, 110, 0.14);
+  border-color: rgba(14, 165, 233, 0.28);
+}
+[data-theme="dark"] .dash-sec-trends {
+  background: rgba(91, 33, 182, 0.14);
+  border-color: rgba(139, 92, 246, 0.28);
+}
+[data-theme="dark"] .dash-sec-overview .dash-section-label { color: #93C5FD; }
+[data-theme="dark"] .dash-sec-sensors .dash-section-label { color: #7DD3FC; }
+[data-theme="dark"] .dash-sec-trends .dash-section-label { color: #C4B5FD; }
+
+@media (max-width: 600px) {
+  .dash-section {
+    margin-top: 24px;
+    padding: 14px;
+    border-radius: 16px;
+  }
 }

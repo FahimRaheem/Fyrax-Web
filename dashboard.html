@@ -89,9 +89,10 @@
       </button>
     </section>
 
-    <!-- KPI Row -->
-    <div class="dash-section-label"><span class="dash-section-dot"></span>Overview</div>
-    <section class="grid grid-4" aria-label="Key metrics">
+    <!-- Overview Section -->
+    <div class="dash-section dash-sec-overview">
+      <div class="dash-section-label"><span class="dash-section-dot"></span>Overview</div>
+      <section class="grid grid-4" aria-label="Key metrics">
       <div class="card kpi-card tone-blue">
         <div>
           <div class="kpi-label">Devices online</div>
@@ -135,11 +136,13 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
         </div>
       </div>
-    </section>
+      </section>
+    </div>
 
-    <!-- Gauge + 4 Sensor Cards -->
-    <div class="dash-section-label"><span class="dash-section-dot"></span>Live Risk &amp; Sensors</div>
-    <section class="grid grid-gauge" aria-label="Fire risk gauge and live sensors">
+    <!-- Live Risk & Sensors Section -->
+    <div class="dash-section dash-sec-sensors">
+      <div class="dash-section-label"><span class="dash-section-dot"></span>Live Risk &amp; Sensors</div>
+      <section class="grid grid-gauge" aria-label="Fire risk gauge and live sensors">
       <div class="card gauge-card tone-sky">
         <div class="card-header" style="width:100%;margin-bottom:4px;">
           <div style="text-align:left;">
@@ -246,11 +249,13 @@
           </div>
         </article>
       </div>
-    </section>
+      </section>
+    </div>
 
-    <!-- 24-Hour Line Chart -->
-    <div class="dash-section-label"><span class="dash-section-dot"></span>Trends &amp; Activity</div>
-    <section class="card">
+    <!-- Trends & Activity Section -->
+    <div class="dash-section dash-sec-trends">
+      <div class="dash-section-label"><span class="dash-section-dot"></span>Trends &amp; Activity</div>
+      <section class="card">
       <div class="card-header">
         <div>
           <h2 class="card-title">24-Hour Sensor Trend</h2>
@@ -263,32 +268,33 @@
         </div>
       </div>
       <div class="chart-wrap" id="trendChart"></div>
-    </section>
+      </section>
 
-    <!-- Bottom Row: Recent Alerts & Device Status -->
-    <section class="grid grid-2 section-gap">
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">Recent Alerts</h2>
-            <p class="card-caption">Latest Email and Telegram notifications</p>
+      <!-- Bottom Row: Recent Alerts & Device Status -->
+      <section class="grid grid-2 section-gap">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Recent Alerts</h2>
+              <p class="card-caption">Latest Email and Telegram notifications</p>
+            </div>
+            <a href="alerts.html" class="btn btn-secondary btn-sm">View all</a>
           </div>
-          <a href="alerts.html" class="btn btn-secondary btn-sm">View all</a>
+          <div class="list-stack" id="recentAlertsList"></div>
         </div>
-        <div class="list-stack" id="recentAlertsList"></div>
-      </div>
 
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">Device Status</h2>
-            <p class="card-caption">Registered ESP32 monitoring nodes</p>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Device Status</h2>
+              <p class="card-caption">Registered ESP32 monitoring nodes</p>
+            </div>
+            <a href="devices.html" class="btn btn-secondary btn-sm">Manage</a>
           </div>
-          <a href="devices.html" class="btn btn-secondary btn-sm">Manage</a>
+          <div class="list-stack" id="deviceStatusList"></div>
         </div>
-        <div class="list-stack" id="deviceStatusList"></div>
-      </div>
-    </section>
+      </section>
+    </div>
 
     <footer class="page-footer">
       <span>Fyrax — IoT Fire Risk Monitoring &amp; Alert System</span>
