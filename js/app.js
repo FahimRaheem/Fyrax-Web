@@ -1,0 +1,986 @@
+/* ============================================================================
+   Fyrax — Shared JavaScript (Theme, Navigation, Sample Data & Interactivity)
+   Note: Front-end prototype only. In production, data comes from a FastAPI
+   backend and SQLite database (users, devices, sensors, sensor_readings,
+   alerts, alert_settings).
+   ============================================================================ */
+
+(function () {
+  "use strict";
+
+  /* ------------------------------------------------------------------------
+     1. Theme Management (Default: System, Saved in localStorage)
+     ------------------------------------------------------------------------ */
+  const THEME_KEY = "fyrax-theme";
+
+  function getPreferredTheme() {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === "light" || saved === "dark") return saved;
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light";
+  }
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    const btn = document.getElementById("themeToggle");
+    if (btn) {
+      const isDark = theme === "dark";
+      btn.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
+      btn.setAttribute("title", isDark ? "Switch to light theme" : "Switch to dark theme");
+      btn.innerHTML = isDark ? ICONS.sun : ICONS.moon;
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     2. Shared Crisp SVG Icons
+     ------------------------------------------------------------------------ */
+  const ICONS = {
+    sun: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
+    moon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
+    mail: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`,
+    send: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>`
+  };
+
+  /* ------------------------------------------------------------------------
+     3. Toast Helper
+     ------------------------------------------------------------------------ */
+  let toastTimer = null;
+  function showToast(message) {
+    let el = document.getElementById("fyraxToast");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "fyraxToast";
+      el.className = "toast";
+      el.setAttribute("role", "status");
+      el.setAttribute("aria-live", "polite");
+      document.body.appendChild(el);
+    }
+    el.textContent = message;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+  }
+
+  /* ------------------------------------------------------------------------
+     4. Realistic Sample Data (Sri Lankan Locations)
+     ------------------------------------------------------------------------ */
+  const DEVICES = [
+    {
+      id: "fx-bat-01",
+      owner: "fahim@fyrax.lk",
+      name: "Batticaloa Main Shop",
+      code: "ESP32-BT-01",
+      online: true,
+      risk: "Low",
+      lastSeen: "12 seconds ago",
+      address: "42 Trinco Road, Batticaloa",
+      district: "Batticaloa",
+      coords: "7.7170° N, 81.7000° E",
+      sensors: ["DHT22", "MQ-2", "Flame"],
+      uptime: "99.4%",
+      pinX: 56,
+      pinY: 46
+    },
+    {
+      id: "fx-kal-02",
+      owner: "nimal.shop@gmail.com",
+      name: "Kallady Home Kitchen",
+      code: "ESP32-KL-02",
+      online: true,
+      risk: "Medium",
+      lastSeen: "8 seconds ago",
+      address: "18 Beach Road, Kallady",
+      district: "Batticaloa",
+      coords: "7.7024° N, 81.7145° E",
+      sensors: ["DHT22", "MQ-2", "Flame"],
+      uptime: "98.9%",
+      pinX: 68,
+      pinY: 58
+    },
+    {
+      id: "fx-che-03",
+      owner: "rizna.home@gmail.com",
+      name: "Chenkalady Store Room",
+      code: "ESP32-CH-03",
+      online: true,
+      risk: "Low",
+      lastSeen: "24 seconds ago",
+      address: "105 Main Street, Chenkalady",
+      district: "Batticaloa",
+      coords: "7.7852° N, 81.5732° E",
+      sensors: ["DHT22", "MQ-2", "Flame"],
+      uptime: "97.6%",
+      pinX: 34,
+      pinY: 36
+    },
+    {
+      id: "fx-era-04",
+      owner: "kavinda.office@gmail.com",
+      name: "Eravur Small Office",
+      code: "ESP32-ER-04",
+      online: false,
+      risk: "Low",
+      lastSeen: "14 minutes ago",
+      address: "71 Station Road, Eravur",
+      district: "Batticaloa",
+      coords: "7.7755° N, 81.6080° E",
+      sensors: ["DHT22", "MQ-2", "Flame"],
+      uptime: "94.2%",
+      pinX: 44,
+      pinY: 28
+    }
+  ];
+
+  // Return only the devices, alerts & readings owned by the signed-in user
+  function getActiveUserEmail() {
+    const saved = localStorage.getItem("fyrax-user-email");
+    if (saved) return saved.toLowerCase();
+    const role = localStorage.getItem("fyrax-role") || "user";
+    return role === "admin" ? "fahim@fyrax.lk" : "nimal.shop@gmail.com";
+  }
+
+  function getUserDevices() {
+    const email = getActiveUserEmail();
+    return DEVICES.filter((d) => d.owner.toLowerCase() === email);
+  }
+
+  function getUserDeviceNames() {
+    return new Set(getUserDevices().map((d) => d.name));
+  }
+
+  function getUserAlerts() {
+    const names = getUserDeviceNames();
+    return ALERTS_LIST.filter((a) => names.has(a.device));
+  }
+
+  // Three simulation states cycled by "Simulate reading"
+  const SIM_STATES = [
+    {
+      risk: "Low",
+      score: 18,
+      reason: "Temperature, humidity and smoke are within normal room limits. No flame detected.",
+      temp: { value: "29.4", unit: "°C", status: "Normal", level: "low", spark: [28.6, 28.9, 29.0, 29.2, 29.1, 29.5, 29.4] },
+      humidity: { value: "66", unit: "%", status: "Normal", level: "low", spark: [68, 67, 67, 66, 65, 66, 66] },
+      smoke: { value: "118", unit: "ppm", status: "Clear", level: "low", spark: [112, 115, 110, 119, 121, 116, 118] },
+      flame: { value: "None", unit: "", status: "Safe", level: "low", spark: [0, 0, 0, 0, 0, 0, 0] },
+      alertsToday: 1,
+      chartEnd: { smoke: 118, temp: 29.4, hum: 66 }
+    },
+    {
+      risk: "High",
+      score: 91,
+      reason: "Smoke surged past 480 ppm while temperature jumped to 54.2°C with IR flame detected. Alerts dispatched.",
+      temp: { value: "54.2", unit: "°C", status: "Critical", level: "high", spark: [31, 34, 38, 43, 48, 52, 54.2] },
+      humidity: { value: "34", unit: "%", status: "Dropping", level: "high", spark: [64, 58, 52, 47, 41, 37, 34] },
+      smoke: { value: "512", unit: "ppm", status: "Critical", level: "high", spark: [130, 185, 260, 340, 415, 470, 512] },
+      flame: { value: "Detected", unit: "", status: "Active IR", level: "high", spark: [0, 0, 0.2, 0.6, 1, 1, 1] },
+      alertsToday: 3,
+      chartEnd: { smoke: 512, temp: 54.2, hum: 34 }
+    },
+    {
+      risk: "Medium",
+      score: 58,
+      reason: "Elevated MQ-2 smoke reading (268 ppm) with rising warmth. Monitoring closely to rule out cooking steam.",
+      temp: { value: "37.8", unit: "°C", status: "Elevated", level: "medium", spark: [29.8, 30.5, 32.0, 33.4, 35.1, 36.6, 37.8] },
+      humidity: { value: "58", unit: "%", status: "Watch", level: "medium", spark: [65, 64, 62, 61, 60, 59, 58] },
+      smoke: { value: "268", unit: "ppm", status: "Elevated", level: "medium", spark: [120, 145, 170, 198, 224, 249, 268] },
+      flame: { value: "None", unit: "", status: "Safe", level: "low", spark: [0, 0, 0, 0, 0, 0, 0] },
+      alertsToday: 2,
+      chartEnd: { smoke: 268, temp: 37.8, hum: 58 }
+    }
+  ];
+
+  // Base 24-hour trend (every 2 hours = 13 points)
+  const CHART_LABELS = ["00:00", "02:00", "04:00", "06:00", "08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "20:00", "22:00", "Now"];
+  const BASE_SMOKE = [108, 104, 102, 118, 142, 130, 165, 148, 128, 152, 136, 122, 118];
+  const BASE_TEMP  = [26.8, 26.2, 25.9, 27.1, 29.4, 31.2, 33.0, 33.5, 32.1, 30.6, 29.8, 28.9, 29.4];
+  const BASE_HUM   = [74, 76, 77, 72, 68, 63, 58, 56, 60, 64, 67, 68, 66];
+
+  const READINGS_DATA = {
+    today: [
+      { time: "Today, 14:22", device: "Kallady Home Kitchen", temp: "37.8 °C", hum: "58%", smoke: "268 ppm", flame: "None", risk: "Medium" },
+      { time: "Today, 13:55", device: "Batticaloa Main Shop", temp: "29.4 °C", hum: "66%", smoke: "118 ppm", flame: "None", risk: "Low" },
+      { time: "Today, 12:18", device: "Kallady Home Kitchen", temp: "51.6 °C", hum: "36%", smoke: "488 ppm", flame: "Detected", risk: "High" },
+      { time: "Today, 11:40", device: "Chenkalady Store Room", temp: "30.1 °C", hum: "62%", smoke: "134 ppm", flame: "None", risk: "Low" },
+      { time: "Today, 09:15", device: "Batticaloa Main Shop", temp: "28.9 °C", hum: "69%", smoke: "112 ppm", flame: "None", risk: "Low" },
+      { time: "Today, 07:50", device: "Eravur Small Office", temp: "27.4 °C", hum: "71%", smoke: "106 ppm", flame: "None", risk: "Low" }
+    ],
+    week: [
+      { time: "25 Dec, 18:40", device: "Kallady Home Kitchen", temp: "35.2 °C", hum: "60%", smoke: "242 ppm", flame: "None", risk: "Medium" },
+      { time: "24 Dec, 16:12", device: "Batticaloa Main Shop", temp: "48.9 °C", hum: "39%", smoke: "462 ppm", flame: "Detected", risk: "High" },
+      { time: "23 Dec, 10:05", device: "Chenkalady Store Room", temp: "31.0 °C", hum: "64%", smoke: "128 ppm", flame: "None", risk: "Low" },
+      { time: "22 Dec, 20:30", device: "Kallady Home Kitchen", temp: "34.6 °C", hum: "61%", smoke: "215 ppm", flame: "None", risk: "Medium" },
+      { time: "21 Dec, 14:15", device: "Eravur Small Office", temp: "29.0 °C", hum: "67%", smoke: "115 ppm", flame: "None", risk: "Low" },
+      { time: "20 Dec, 08:45", device: "Batticaloa Main Shop", temp: "28.2 °C", hum: "72%", smoke: "102 ppm", flame: "None", risk: "Low" }
+    ],
+    month: [
+      { time: "18 Dec, 19:20", device: "Chenkalady Store Room", temp: "53.1 °C", hum: "33%", smoke: "504 ppm", flame: "Detected", risk: "High" },
+      { time: "14 Dec, 13:10", device: "Kallady Home Kitchen", temp: "36.4 °C", hum: "59%", smoke: "258 ppm", flame: "None", risk: "Medium" },
+      { time: "09 Dec, 11:30", device: "Batticaloa Main Shop", temp: "30.2 °C", hum: "65%", smoke: "126 ppm", flame: "None", risk: "Low" },
+      { time: "05 Dec, 15:48", device: "Eravur Small Office", temp: "34.0 °C", hum: "57%", smoke: "229 ppm", flame: "None", risk: "Medium" },
+      { time: "02 Dec, 09:05", device: "Kallady Home Kitchen", temp: "28.8 °C", hum: "70%", smoke: "109 ppm", flame: "None", risk: "Low" },
+      { time: "01 Dec, 06:30", device: "Batticaloa Main Shop", temp: "27.1 °C", hum: "75%", smoke: "98 ppm", flame: "None", risk: "Low" }
+    ]
+  };
+
+  let ALERTS_LIST = [
+    {
+      device: "Kallady Home Kitchen",
+      location: "18 Beach Road, Kallady",
+      reason: "Smoke surged to 488 ppm with IR flame detected (51.6°C).",
+      time: "Today, 12:18",
+      risk: "High",
+      channels: ["Email", "Telegram"]
+    },
+    {
+      device: "Batticaloa Main Shop",
+      location: "42 Trinco Road, Batticaloa",
+      reason: "High smoke reading (462 ppm) and rapid heat rise.",
+      time: "24 Dec, 16:12",
+      risk: "High",
+      channels: ["Email", "Telegram"]
+    },
+    {
+      device: "Kallady Home Kitchen",
+      location: "18 Beach Road, Kallady",
+      reason: "Elevated smoke reading (268 ppm) — watch status logged.",
+      time: "Today, 14:22",
+      risk: "Medium",
+      channels: ["Telegram"]
+    },
+    {
+      device: "Chenkalady Store Room",
+      location: "105 Main Street, Chenkalady",
+      reason: "Sustained smoke spike (504 ppm) with flame detected.",
+      time: "18 Dec, 19:20",
+      risk: "High",
+      channels: ["Email", "Telegram"]
+    }
+  ];
+
+  let USERS_DATA = [
+    { id: 1, name: "Abdul Raheem Fahim", email: "fahim@fyrax.lk", phone: "+94 77 412 8890", district: "Batticaloa", devices: 2, role: "Admin", active: true },
+    { id: 2, name: "Dr. Rusthi Ibralebbe", email: "rusthi@passionatefire.lk", phone: "+94 77 908 1122", district: "Batticaloa", devices: 1, role: "Admin", active: true },
+    { id: 3, name: "Nimal Perera", email: "nimal.shop@gmail.com", phone: "+94 71 334 5509", district: "Kallady", devices: 1, role: "User", active: true },
+    { id: 4, name: "Fathima Rizna", email: "rizna.home@gmail.com", phone: "+94 76 221 7743", district: "Chenkalady", devices: 1, role: "User", active: true },
+    { id: 5, name: "Kavinda Silva", email: "kavinda.office@gmail.com", phone: "+94 75 609 3318", district: "Eravur", devices: 1, role: "User", active: false }
+  ];
+
+  /* ------------------------------------------------------------------------
+     5. Helper Rendering Functions
+     ------------------------------------------------------------------------ */
+  function riskPillHTML(risk) {
+    const cls = risk.toLowerCase();
+    return `<span class="risk-pill risk-${cls}">${risk}</span>`;
+  }
+
+  function channelTagsHTML(channels) {
+    return channels.map((ch) => {
+      if (ch === "Telegram") {
+        return `<span class="tag telegram">${ICONS.send} Telegram</span>`;
+      }
+      return `<span class="tag">${ICONS.mail} Email</span>`;
+    }).join(" ");
+  }
+
+  function sparklineSVG(values, color) {
+    const w = 112, h = 40, pad = 4;
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    const range = max - min || 1;
+    const pts = values.map((v, i) => {
+      const x = pad + (i / (values.length - 1)) * (w - pad * 2);
+      const y = h - pad - ((v - min) / range) * (h - pad * 2);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(" ");
+    const areaPts = `${pad},${h - pad} ${pts} ${w - pad},${h - pad}`;
+    return `
+      <svg class="sparkline" viewBox="0 0 ${w} ${h}" aria-hidden="true">
+        <polygon points="${areaPts}" fill="${color}" opacity="0.13"></polygon>
+        <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+      </svg>`;
+  }
+
+  function render24hChart(state) {
+    const container = document.getElementById("trendChart");
+    if (!container) return;
+
+    const smoke = BASE_SMOKE.slice(0, -1).concat(state.chartEnd.smoke);
+    const temp = BASE_TEMP.slice(0, -1).concat(state.chartEnd.temp);
+    const hum = BASE_HUM.slice(0, -1).concat(state.chartEnd.hum);
+
+    const W = 820, H = 260, pL = 46, pR = 18, pT = 18, pB = 34;
+    const plotW = W - pL - pR;
+    const plotH = H - pT - pB;
+
+    const maxSmoke = Math.max(550, ...smoke);
+    const xAt = (i) => pL + (i / (CHART_LABELS.length - 1)) * plotW;
+    // Normalize all three series cleanly into 0..100 visual scale
+    const ySmoke = (v) => pT + plotH - (v / maxSmoke) * plotH;
+    const yTemp = (v) => pT + plotH - ((v - 15) / 50) * plotH;
+    const yHum = (v) => pT + plotH - (v / 100) * plotH;
+
+    const linePts = (arr, yFn) => arr.map((v, i) => `${xAt(i).toFixed(1)},${yFn(v).toFixed(1)}`).join(" ");
+
+    let gridLines = "";
+    for (let g = 0; g <= 4; g++) {
+      const y = pT + (g / 4) * plotH;
+      const pct = 100 - g * 25;
+      gridLines += `<line x1="${pL}" y1="${y}" x2="${W - pR}" y2="${y}" stroke="var(--chart-grid)" stroke-width="1"/>`;
+      gridLines += `<text x="${pL - 8}" y="${y + 4}" text-anchor="end" font-size="11" font-family="IBM Plex Mono, monospace" fill="var(--chart-axis)">${pct}%</text>`;
+    }
+
+    let xLabels = "";
+    CHART_LABELS.forEach((lbl, i) => {
+      if (i % 2 === 0 || i === CHART_LABELS.length - 1) {
+        xLabels += `<text x="${xAt(i)}" y="${H - 10}" text-anchor="middle" font-size="11" font-family="IBM Plex Mono, monospace" fill="var(--chart-axis)">${lbl}</text>`;
+      }
+    });
+
+    const lastIdx = smoke.length - 1;
+    container.innerHTML = `
+      <svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="24-hour sensor trend chart showing smoke, temperature and humidity">
+        ${gridLines}
+        ${xLabels}
+        <polyline points="${linePts(hum, yHum)}" fill="none" stroke="#17B26A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"></polyline>
+        <polyline points="${linePts(temp, yTemp)}" fill="none" stroke="#F39A0B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"></polyline>
+        <polyline points="${linePts(smoke, ySmoke)}" fill="none" stroke="#5468FF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"></polyline>
+        <circle cx="${xAt(lastIdx)}" cy="${yHum(hum[lastIdx])}" r="4.5" fill="#17B26A" stroke="var(--surface)" stroke-width="2"></circle>
+        <circle cx="${xAt(lastIdx)}" cy="${yTemp(temp[lastIdx])}" r="4.5" fill="#F39A0B" stroke="var(--surface)" stroke-width="2"></circle>
+        <circle cx="${xAt(lastIdx)}" cy="${ySmoke(smoke[lastIdx])}" r="5" fill="#5468FF" stroke="var(--surface)" stroke-width="2"></circle>
+      </svg>`;
+  }
+
+  /* ------------------------------------------------------------------------
+     6. Dashboard Controller
+     ------------------------------------------------------------------------ */
+  let simIndex = 0;
+
+  function renderDashboard(state, device) {
+    const devStatusChip = document.getElementById("deviceStatusChip");
+    if (devStatusChip) {
+      devStatusChip.className = "status-chip" + (device.online ? "" : " offline");
+      devStatusChip.innerHTML = `<span class="status-dot"></span> ${device.online ? "Online" : "Offline"} · ${device.lastSeen}`;
+    }
+
+    // KPI Row
+    const onlineCount = DEVICES.filter((d) => d.online).length;
+    const kpiOnline = document.getElementById("kpiDevicesOnline");
+    const kpiAlerts = document.getElementById("kpiAlertsToday");
+    const kpiRisk = document.getElementById("kpiCurrentRisk");
+    const kpiUptime = document.getElementById("kpiUptime");
+    const kpiRiskIcon = document.getElementById("kpiRiskIcon");
+
+    if (kpiOnline) kpiOnline.textContent = `${onlineCount}/${DEVICES.length}`;
+    if (kpiAlerts) kpiAlerts.textContent = state.alertsToday;
+    if (kpiRisk) {
+      kpiRisk.textContent = state.risk;
+      kpiRisk.style.color = state.risk === "High" ? "var(--risk-high)" : state.risk === "Medium" ? "var(--risk-med)" : "var(--risk-low)";
+    }
+    if (kpiUptime) kpiUptime.textContent = device.uptime;
+    if (kpiRiskIcon) {
+      kpiRiskIcon.className = "icon-box " + (state.risk === "High" ? "high" : state.risk === "Medium" ? "med" : "low");
+    }
+
+    // Semicircular Risk Gauge (arc length = 251.33 for r=80)
+    const arcLen = 251.33;
+    const gaugeFill = document.getElementById("gaugeFill");
+    const gaugeScore = document.getElementById("gaugeScore");
+    const gaugeLabel = document.getElementById("gaugeLabel");
+    const gaugeReason = document.getElementById("gaugeReason");
+
+    const color = state.risk === "High" ? "var(--risk-high)" : state.risk === "Medium" ? "var(--risk-med)" : "var(--risk-low)";
+    if (gaugeFill) {
+      gaugeFill.style.stroke = color;
+      gaugeFill.style.strokeDasharray = arcLen;
+      gaugeFill.style.strokeDashoffset = (arcLen * (1 - state.score / 100)).toFixed(2);
+    }
+    if (gaugeScore) {
+      gaugeScore.textContent = `${state.score}%`;
+      gaugeScore.style.color = color;
+    }
+    if (gaugeLabel) {
+      gaugeLabel.textContent = `${state.risk} Risk`;
+      gaugeLabel.style.color = color;
+    }
+    if (gaugeReason) {
+      gaugeReason.innerHTML = `<strong>Why:</strong> ${state.reason}`;
+    }
+
+    // Sensor Cards
+    const colorFor = (lvl) => lvl === "high" ? "#EB3B33" : lvl === "medium" ? "#F39A0B" : "#17B26A";
+    const mapSensor = (key, data) => {
+      const valEl = document.getElementById(`sensor-${key}-val`);
+      const pillEl = document.getElementById(`sensor-${key}-pill`);
+      const sparkEl = document.getElementById(`sensor-${key}-spark`);
+      if (valEl) valEl.innerHTML = `${data.value}<span class="sensor-unit">${data.unit}</span>`;
+      if (pillEl) {
+        pillEl.className = `risk-pill risk-${data.level}`;
+        pillEl.textContent = data.status;
+      }
+      if (sparkEl) sparkEl.innerHTML = sparklineSVG(data.spark, colorFor(data.level));
+    };
+
+    mapSensor("temp", state.temp);
+    mapSensor("hum", state.humidity);
+    mapSensor("smoke", state.smoke);
+    mapSensor("flame", state.flame);
+
+    // 24-hour chart
+    render24hChart(state);
+
+    // Recent alerts list (bottom left — only signed-in user's devices)
+    const recentAlertsEl = document.getElementById("recentAlertsList");
+    if (recentAlertsEl) {
+      const items = getUserAlerts().slice(0, 3);
+      recentAlertsEl.innerHTML = items.length
+        ? items.map((a) => `
+        <div class="list-item">
+          <div>
+            <div class="list-item-title">${a.device}</div>
+            <div class="list-item-sub">${a.reason}</div>
+            <div class="list-item-meta">
+              ${riskPillHTML(a.risk)}
+              ${channelTagsHTML(a.channels)}
+              <span class="mono" style="font-size:0.74rem;color:var(--text-muted);">${a.time}</span>
+            </div>
+          </div>
+        </div>
+      `).join("")
+        : `<div class="list-item"><div class="list-item-sub">No alerts recorded for your connected devices yet.</div></div>`;
+    }
+
+    // Device status list (bottom right — only signed-in user's devices)
+    const deviceStatusEl = document.getElementById("deviceStatusList");
+    if (deviceStatusEl) {
+      deviceStatusEl.innerHTML = getUserDevices().map((d) => {
+        const displayRisk = d.id === device.id ? state.risk : d.risk;
+        return `
+          <div class="list-item" style="align-items:center;">
+            <div>
+              <div class="list-item-title">${d.name}</div>
+              <div class="list-item-sub">${d.address} · <span class="mono">${d.code}</span></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+              ${riskPillHTML(displayRisk)}
+              <span class="status-chip ${d.online ? "" : "offline"}" style="padding:4px 9px;font-size:0.74rem;">
+                <span class="status-dot"></span> ${d.online ? "Online" : "Offline"}
+              </span>
+            </div>
+          </div>`;
+      }).join("");
+    }
+  }
+
+  function initDashboard() {
+    const select = document.getElementById("deviceSelect");
+    const simBtn = document.getElementById("simulateBtn");
+    if (!select) return;
+
+    const userDevices = getUserDevices();
+    if (userDevices.length === 0) {
+      select.innerHTML = `<option value="">No connected devices</option>`;
+      const alertsEl = document.getElementById("recentAlertsList");
+      if (alertsEl) alertsEl.innerHTML = `<div class="list-item"><div class="list-item-sub">No alerts for your connected devices yet.</div></div>`;
+      const devListEl = document.getElementById("deviceStatusList");
+      if (devListEl) devListEl.innerHTML = `<div class="list-item"><div class="list-item-sub">No ESP32 devices linked to your account yet.</div></div>`;
+      return;
+    }
+
+    // Populate device selector with ONLY this user's devices
+    select.innerHTML = userDevices.map((d) =>
+      `<option value="${d.id}">${d.name} (${d.code})</option>`
+    ).join("");
+
+    const savedDev = localStorage.getItem("fyrax-device");
+    if (savedDev && userDevices.some((d) => d.id === savedDev)) {
+      select.value = savedDev;
+    }
+
+    const currentDevice = () => userDevices.find((d) => d.id === select.value) || userDevices[0];
+
+    renderDashboard(SIM_STATES[simIndex], currentDevice());
+
+    select.addEventListener("change", () => {
+      localStorage.setItem("fyrax-device", select.value);
+      renderDashboard(SIM_STATES[simIndex], currentDevice());
+      showToast(`Switched to ${currentDevice().name}`);
+    });
+
+    if (simBtn) {
+      simBtn.addEventListener("click", () => {
+        // Cycle: Low -> High -> Medium -> Low
+        simIndex = (simIndex + 1) % SIM_STATES.length;
+        const st = SIM_STATES[simIndex];
+        const dev = currentDevice();
+        if (st.risk === "High") {
+          ALERTS_LIST.unshift({
+            device: dev.name,
+            location: dev.address,
+            reason: `Simulated spike: ${st.smoke.value} ppm smoke, ${st.temp.value}°C, flame detected.`,
+            time: "Just now",
+            risk: "High",
+            channels: ["Email", "Telegram"]
+          });
+        }
+        renderDashboard(st, dev);
+        showToast(`Simulated ${st.risk} risk reading on ${dev.name}`);
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     7. Readings Page Controller (Filtered to signed-in user's devices only)
+     ------------------------------------------------------------------------ */
+  function initReadings() {
+    const tbody = document.getElementById("readingsBody");
+    const filterGroup = document.getElementById("readingsFilter");
+    if (!tbody || !filterGroup) return;
+
+    function draw(range) {
+      const allowedNames = getUserDeviceNames();
+      const rows = (READINGS_DATA[range] || READINGS_DATA.today).filter((r) => allowedNames.has(r.device));
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:26px;">No readings recorded for your connected devices in this period.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map((r) => `
+        <tr>
+          <td class="mono">${r.time}</td>
+          <td style="font-weight:600;">${r.device}</td>
+          <td class="mono">${r.temp}</td>
+          <td class="mono">${r.hum}</td>
+          <td class="mono">${r.smoke}</td>
+          <td>${r.flame === "Detected" ? `<span class="risk-pill risk-high">Detected</span>` : `<span style="color:var(--text-muted);">None</span>`}</td>
+          <td>${riskPillHTML(r.risk)}</td>
+        </tr>
+      `).join("");
+    }
+
+    draw("today");
+
+    filterGroup.querySelectorAll("button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filterGroup.querySelectorAll("button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        draw(btn.dataset.range);
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     8. Alerts Page Controller (Filtered to signed-in user's devices only)
+     ------------------------------------------------------------------------ */
+  function initAlerts() {
+    const container = document.getElementById("alertsFullList");
+    if (!container) return;
+
+    const userAlerts = getUserAlerts();
+    if (userAlerts.length === 0) {
+      container.innerHTML = `<div class="list-item" style="padding:22px;text-align:center;justify-content:center;color:var(--text-muted);">No alerts recorded for your connected devices yet.</div>`;
+      return;
+    }
+
+    container.innerHTML = userAlerts.map((a) => `
+      <div class="list-item" style="padding:18px;">
+        <div style="flex:1;">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px;">
+            <span class="list-item-title" style="font-size:1rem;">${a.device}</span>
+            ${riskPillHTML(a.risk)}
+          </div>
+          <div class="list-item-sub" style="font-size:0.89rem;">${a.reason}</div>
+          <div class="list-item-meta" style="margin-top:10px;">
+            ${channelTagsHTML(a.channels)}
+            <span class="tag neutral">${a.location}</span>
+          </div>
+        </div>
+        <div class="mono" style="font-size:0.8rem;color:var(--text-muted);white-space:nowrap;">${a.time}</div>
+      </div>
+    `).join("");
+  }
+
+  /* ------------------------------------------------------------------------
+     9. Devices & Stylized Location Map Controller (User's devices only)
+     ------------------------------------------------------------------------ */
+  function stylizedMapSVG(d) {
+    const pinColor = d.risk === "High" ? "#EB3B33" : d.risk === "Medium" ? "#F39A0B" : "#5468FF";
+    return `
+      <svg viewBox="0 0 360 160" preserveAspectRatio="xMidYMid slice" aria-label="Stylized map pin for ${d.name}">
+        <rect width="360" height="160" fill="var(--map-bg)"/>
+        <!-- Water / Lagoon -->
+        <path d="M270 0 C250 48, 290 95, 255 160 L360 160 L360 0 Z" fill="var(--map-water)"/>
+        <!-- City Blocks -->
+        <rect x="28" y="20" width="66" height="36" rx="6" fill="var(--map-block)"/>
+        <rect x="116" y="18" width="84" height="44" rx="6" fill="var(--map-block)"/>
+        <rect x="44" y="80" width="76" height="50" rx="6" fill="var(--map-block)"/>
+        <rect x="142" y="88" width="90" height="42" rx="6" fill="var(--map-block)"/>
+        <!-- Roads -->
+        <path d="M0 68 L280 68 M104 0 L104 160 M216 0 L216 160 M0 138 L265 138" stroke="var(--map-road)" stroke-width="5" stroke-linecap="round"/>
+        <!-- Pin Glow & Marker -->
+        <g transform="translate(${(d.pinX / 100) * 320}, ${(d.pinY / 100) * 145})">
+          <circle r="20" fill="${pinColor}" opacity="0.22"></circle>
+          <circle r="10" fill="${pinColor}" stroke="#FFFFFF" stroke-width="3"></circle>
+        </g>
+      </svg>`;
+  }
+
+  function initDevices() {
+    const grid = document.getElementById("devicesGrid");
+    if (!grid) return;
+
+    const userDevices = getUserDevices();
+    if (userDevices.length === 0) {
+      grid.innerHTML = `<article class="card" style="grid-column:1 / -1;text-align:center;padding:34px 20px;"><h2 class="card-title">No devices connected</h2><p class="card-caption" style="margin-top:6px;">Only ESP32 devices linked to your account (${getActiveUserEmail()}) appear here.</p></article>`;
+      return;
+    }
+
+    grid.innerHTML = userDevices.map((d) => `
+      <article class="card">
+        <div class="device-card-head">
+          <div>
+            <h2 class="card-title" style="font-size:1.1rem;">${d.name}</h2>
+            <p class="card-caption mono">${d.code} · ${d.district}</p>
+          </div>
+          <span class="status-chip ${d.online ? "" : "offline"}">
+            <span class="status-dot"></span> ${d.online ? "Online" : "Offline"}
+          </span>
+        </div>
+
+        <div class="device-meta-grid">
+          <div class="meta-box">
+            <span>Current risk</span>
+            <div style="margin-top:4px;">${riskPillHTML(d.risk)}</div>
+          </div>
+          <div class="meta-box">
+            <span>Last seen</span>
+            <strong class="mono">${d.lastSeen}</strong>
+          </div>
+          <div class="meta-box" style="grid-column:span 2;">
+            <span>Address</span>
+            <strong>${d.address}</strong>
+          </div>
+        </div>
+
+        <div class="sensor-chips">
+          ${d.sensors.map((s) => `<span class="tag">${s}</span>`).join("")}
+          <span class="tag neutral mono">Uptime ${d.uptime}</span>
+        </div>
+
+        <div class="map-box">
+          ${stylizedMapSVG(d)}
+          <span class="map-caption mono">${d.coords}</span>
+        </div>
+      </article>
+    `).join("");
+  }
+
+  /* ------------------------------------------------------------------------
+     10. Settings Page Controller
+     ------------------------------------------------------------------------ */
+  function initSettings() {
+    const form = document.getElementById("settingsForm");
+    if (!form) return;
+
+    const saved = JSON.parse(localStorage.getItem("fyrax-settings") || "{}");
+    if (saved.threshold) document.getElementById("thresholdSelect").value = saved.threshold;
+    if (typeof saved.emailOn === "boolean") document.getElementById("toggleEmail").checked = saved.emailOn;
+    if (typeof saved.telegramOn === "boolean") document.getElementById("toggleTelegram").checked = saved.telegramOn;
+    if (typeof saved.cooldownOn === "boolean") document.getElementById("toggleCooldown").checked = saved.cooldownOn;
+    if (saved.alertEmail) document.getElementById("alertEmail").value = saved.alertEmail;
+    if (saved.telegramId) document.getElementById("telegramChatId").value = saved.telegramId;
+
+    let extraRecipients = Array.isArray(saved.extraRecipients) ? saved.extraRecipients : [];
+    let selectedType = "email";
+
+    const listEl = document.getElementById("extraRecipientsList");
+    const addBtn = document.getElementById("addRecipientBtn");
+    const panelEl = document.getElementById("addRecipientPanel");
+    const inputEl = document.getElementById("newRecipientInput");
+    const confirmBtn = document.getElementById("confirmAddRecipient");
+    const cancelBtn = document.getElementById("cancelAddRecipient");
+    const typeBtns = panelEl ? panelEl.querySelectorAll(".recipient-type-btn") : [];
+
+    function renderExtraRecipients() {
+      if (!listEl) return;
+      listEl.innerHTML = extraRecipients.map((item, idx) => `
+        <div class="extra-recipient-item">
+          <div class="extra-recipient-info">
+            <span class="tag ${item.type === "telegram" ? "telegram" : ""}">${item.type === "telegram" ? "Telegram" : "Email"}</span>
+            <span class="extra-recipient-val ${item.type === "telegram" ? "mono" : ""}">${item.value}</span>
+          </div>
+          <button type="button" class="recipient-remove-btn" data-index="${idx}" title="Remove recipient" aria-label="Remove recipient">&times;</button>
+        </div>
+      `).join("");
+
+      listEl.querySelectorAll(".recipient-remove-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.dataset.index);
+          extraRecipients.splice(i, 1);
+          renderExtraRecipients();
+          showToast("Recipient removed (click Save to keep)");
+        });
+      });
+    }
+
+    function setChannelType(type) {
+      selectedType = type;
+      typeBtns.forEach((b) => b.classList.toggle("active", b.dataset.type === type));
+      if (inputEl) {
+        if (type === "telegram") {
+          inputEl.type = "text";
+          inputEl.placeholder = "e.g. 9876543210";
+          inputEl.classList.add("mono");
+        } else {
+          inputEl.type = "email";
+          inputEl.placeholder = "backup@example.com";
+          inputEl.classList.remove("mono");
+        }
+        inputEl.value = "";
+        inputEl.focus();
+      }
+    }
+
+    if (addBtn && panelEl) {
+      addBtn.addEventListener("click", () => {
+        const isOpen = panelEl.classList.toggle("open");
+        panelEl.setAttribute("aria-hidden", isOpen ? "false" : "true");
+        if (isOpen) setChannelType(selectedType);
+      });
+    }
+
+    typeBtns.forEach((btn) => {
+      btn.addEventListener("click", () => setChannelType(btn.dataset.type));
+    });
+
+    if (cancelBtn && panelEl) {
+      cancelBtn.addEventListener("click", () => {
+        panelEl.classList.remove("open");
+        panelEl.setAttribute("aria-hidden", "true");
+        if (inputEl) inputEl.value = "";
+      });
+    }
+
+    if (confirmBtn && inputEl) {
+      confirmBtn.addEventListener("click", () => {
+        const val = inputEl.value.trim();
+        if (!val) {
+          showToast(selectedType === "email" ? "Please enter an email address" : "Please enter a Telegram Chat ID");
+          inputEl.focus();
+          return;
+        }
+        if (selectedType === "email" && !val.includes("@")) {
+          showToast("Please enter a valid email address");
+          inputEl.focus();
+          return;
+        }
+        const exists = extraRecipients.some((r) => r.type === selectedType && r.value.toLowerCase() === val.toLowerCase());
+        if (exists) {
+          showToast("That recipient is already added");
+          return;
+        }
+        extraRecipients.push({ type: selectedType, value: val });
+        renderExtraRecipients();
+        inputEl.value = "";
+        panelEl.classList.remove("open");
+        panelEl.setAttribute("aria-hidden", "true");
+        showToast((selectedType === "email" ? "Email" : "Telegram") + " recipient added");
+      });
+    }
+
+    renderExtraRecipients();
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const payload = {
+        threshold: document.getElementById("thresholdSelect").value,
+        emailOn: document.getElementById("toggleEmail").checked,
+        telegramOn: document.getElementById("toggleTelegram").checked,
+        cooldownOn: document.getElementById("toggleCooldown").checked,
+        alertEmail: document.getElementById("alertEmail").value.trim(),
+        telegramId: document.getElementById("telegramChatId").value.trim(),
+        extraRecipients
+      };
+      localStorage.setItem("fyrax-settings", JSON.stringify(payload));
+      showToast("Alert settings saved successfully");
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     11. Admin Page Controller
+     ------------------------------------------------------------------------ */
+  function initAdmin() {
+    const tbody = document.getElementById("adminUsersBody");
+    if (!tbody) return;
+
+    function renderAdmin() {
+      const total = USERS_DATA.length;
+      const active = USERS_DATA.filter((u) => u.active).length;
+      const devicesSum = USERS_DATA.reduce((s, u) => s + u.devices, 0);
+      const admins = USERS_DATA.filter((u) => u.role === "Admin").length;
+
+      document.getElementById("statTotalUsers").textContent = total;
+      document.getElementById("statActiveUsers").textContent = active;
+      document.getElementById("statDevicesReg").textContent = devicesSum;
+      document.getElementById("statAdmins").textContent = admins;
+
+      tbody.innerHTML = USERS_DATA.map((u) => `
+        <tr>
+          <td style="font-weight:700;">${u.name}</td>
+          <td class="mono" style="font-size:0.83rem;">${u.email}</td>
+          <td class="mono" style="font-size:0.83rem;">${u.phone}</td>
+          <td>${u.district}</td>
+          <td class="mono">${u.devices}</td>
+          <td>
+            ${u.role === "Admin"
+              ? `<span class="tag violet">Admin</span>`
+              : `<span class="tag neutral">User</span>`}
+            ${!u.active ? `<span class="risk-pill risk-high" style="margin-left:6px;">Disabled</span>` : ""}
+          </td>
+          <td>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-violet" data-action="role" data-id="${u.id}">
+                ${u.role === "Admin" ? "Set user" : "Make admin"}
+              </button>
+              <button type="button" class="btn btn-sm ${u.active ? "btn-danger-soft" : "btn-success-soft"}" data-action="status" data-id="${u.id}">
+                ${u.active ? "Disable" : "Enable"}
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+
+      tbody.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.dataset.id);
+          const user = USERS_DATA.find((x) => x.id === id);
+          if (!user) return;
+          if (btn.dataset.action === "role") {
+            user.role = user.role === "Admin" ? "User" : "Admin";
+            showToast(`${user.name} is now ${user.role}`);
+          } else {
+            user.active = !user.active;
+            showToast(`${user.name} ${user.active ? "enabled" : "disabled"}`);
+          }
+          renderAdmin();
+        });
+      });
+    }
+
+    renderAdmin();
+  }
+
+  /* ------------------------------------------------------------------------
+     12. Auth Form Handlers
+     ------------------------------------------------------------------------ */
+  function initAuth() {
+    const loginForm = document.getElementById("loginForm");
+    if (loginForm) {
+      const roleSwitch = document.getElementById("loginRoleSwitch");
+      const loginEmail = document.getElementById("loginEmail");
+      let selectedRole = "admin";
+      if (roleSwitch) {
+        const roleBtns = roleSwitch.querySelectorAll(".role-btn");
+        roleBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            selectedRole = btn.dataset.role;
+            roleBtns.forEach((b) => {
+              const active = b === btn;
+              b.classList.toggle("active", active);
+              b.setAttribute("aria-selected", String(active));
+            });
+            if (loginEmail) {
+              loginEmail.value = selectedRole === "admin" ? "fahim@fyrax.lk" : "nimal.shop@gmail.com";
+            }
+          });
+        });
+      }
+      loginForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        localStorage.setItem("fyrax-role", selectedRole);
+        const enteredEmail = loginEmail ? loginEmail.value.trim().toLowerCase() : "";
+        if (enteredEmail) localStorage.setItem("fyrax-user-email", enteredEmail);
+        window.location.href = selectedRole === "admin" ? "admin.html" : "dashboard.html";
+      });
+    }
+
+    const regForm = document.getElementById("registerForm");
+    if (regForm) {
+      regForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const pw = document.getElementById("regPassword").value;
+        const cpw = document.getElementById("regConfirmPassword").value;
+        if (pw !== cpw) {
+          showToast("Passwords do not match. Try again.");
+          return;
+        }
+        const regEmailEl = document.getElementById("regEmail");
+        if (regEmailEl && regEmailEl.value.trim()) {
+          localStorage.setItem("fyrax-user-email", regEmailEl.value.trim().toLowerCase());
+        }
+        localStorage.setItem("fyrax-role", "user");
+        window.location.href = "dashboard.html";
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     13. Initialize Everything on DOM Ready
+     ------------------------------------------------------------------------ */
+  document.addEventListener("DOMContentLoaded", () => {
+    // Role-based access control: hide Admin link & block admin.html for Users
+    const currentRole = localStorage.getItem("fyrax-role") || "user";
+    const isAdminUser = currentRole === "admin";
+    document.documentElement.setAttribute("data-role", isAdminUser ? "admin" : "user");
+    const isAdminPage = /admin\.html$/i.test(window.location.pathname);
+
+    if (!isAdminUser) {
+      document.querySelectorAll('.admin-link, a[href="admin.html"]').forEach((el) => {
+        el.style.display = "none";
+      });
+      if (isAdminPage) {
+        window.location.replace("dashboard.html");
+        return;
+      }
+    }
+
+    // Theme toggle button injection (if not already present)
+    if (!document.getElementById("themeToggle")) {
+      const btn = document.createElement("button");
+      btn.id = "themeToggle";
+      btn.type = "button";
+      btn.className = "theme-toggle";
+      document.body.appendChild(btn);
+    }
+    applyTheme(getPreferredTheme());
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      localStorage.setItem(THEME_KEY, next);
+      applyTheme(next);
+    });
+
+    // Mobile nav toggle
+    const menuBtn = document.getElementById("menuToggle");
+    const navLinks = document.getElementById("navLinks");
+    if (menuBtn && navLinks) {
+      menuBtn.addEventListener("click", () => {
+        const open = navLinks.classList.toggle("open");
+        menuBtn.setAttribute("aria-expanded", String(open));
+      });
+    }
+
+    // Boot page-specific controllers
+    initAuth();
+    initDashboard();
+    initReadings();
+    initAlerts();
+    initDevices();
+    initSettings();
+    initAdmin();
+
+    // Register Service Worker for PWA installability (HTTP/HTTPS only)
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+  });
+})();

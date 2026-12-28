@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — Fyrax</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <meta name="theme-color" content="#2563EB" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+</head>
+<body>
+  <!-- Shared Top Navigation Bar -->
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a class="nav-brand" href="dashboard.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2c.6 3.2 4 4.8 4 9a4 4 0 1 1-8 0c0-2.1 1-3.8 2.2-5.1C10.5 7.2 11.4 8 12 8c0-2.2-.3-4.2 0-6Z"/>
+            <path d="M12 18a2 2 0 0 0 2-2c0-1.1-.8-2-2-3-1.2 1-2 1.9-2 3a2 2 0 0 0 2 2Z"/>
+          </svg>
+        </span>
+        <span class="fyrax-wordmark-logo">Fyrax</span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
+        <a class="nav-link active" href="dashboard.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+          Dashboard
+        </a>
+        <a class="nav-link" href="readings.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          Readings
+        </a>
+        <a class="nav-link" href="alerts.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          Alerts
+        </a>
+        <a class="nav-link" href="devices.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          Device &amp; location
+        </a>
+        <a class="nav-link" href="settings.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          Settings
+        </a>
+        <a class="nav-link admin-link" href="admin.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+          Admin
+        </a>
+      </nav>
+
+      <div class="nav-right">
+        <a class="avatar-btn" href="index.html" title="Sign out">
+          <span class="avatar-circle">AF</span>
+          <span class="avatar-name">Sign out</span>
+        </a>
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle navigation menu" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Fire Risk Dashboard</h1>
+        <p class="page-subtitle">Real-time multi-sensor fusion across your registered ESP32 nodes.</p>
+      </div>
+    </div>
+
+    <!-- Top Control Bar -->
+    <section class="control-bar" aria-label="Device controls">
+      <div class="control-group">
+        <label for="deviceSelect" class="sr-only">Select device</label>
+        <select id="deviceSelect" class="select inline"></select>
+        <span id="deviceStatusChip" class="status-chip"><span class="status-dot"></span> Online · 12 seconds ago</span>
+      </div>
+      <button type="button" id="simulateBtn" class="btn btn-primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+        </svg>
+        Simulate reading
+      </button>
+    </section>
+
+    <!-- KPI Row -->
+    <section class="grid grid-4" aria-label="Key metrics">
+      <div class="card kpi-card">
+        <div>
+          <div class="kpi-label">Devices online</div>
+          <div class="kpi-value" id="kpiDevicesOnline">3/4</div>
+          <div class="kpi-meta">Batticaloa region</div>
+        </div>
+        <div class="icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="5" y="5" rx="2"/><path d="M9 9h6v6H9z"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>
+        </div>
+      </div>
+
+      <div class="card kpi-card">
+        <div>
+          <div class="kpi-label">Alerts today</div>
+          <div class="kpi-value" id="kpiAlertsToday">1</div>
+          <div class="kpi-meta">5-min cooldown active</div>
+        </div>
+        <div class="icon-box med">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        </div>
+      </div>
+
+      <div class="card kpi-card">
+        <div>
+          <div class="kpi-label">Current risk</div>
+          <div class="kpi-value" id="kpiCurrentRisk" style="color:var(--risk-low);">Low</div>
+          <div class="kpi-meta">ML sensor fusion</div>
+        </div>
+        <div class="icon-box low" id="kpiRiskIcon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+        </div>
+      </div>
+
+      <div class="card kpi-card">
+        <div>
+          <div class="kpi-label">Device uptime</div>
+          <div class="kpi-value" id="kpiUptime">99.4%</div>
+          <div class="kpi-meta">Last 30 days</div>
+        </div>
+        <div class="icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gauge + 4 Sensor Cards -->
+    <section class="grid grid-gauge section-gap">
+      <div class="card gauge-card">
+        <div class="card-header" style="width:100%;margin-bottom:4px;">
+          <div style="text-align:left;">
+            <h2 class="card-title">Fire Risk Gauge</h2>
+            <p class="card-caption">Combined score from 4 signals</p>
+          </div>
+          <span class="tag neutral mono">ML v1</span>
+        </div>
+
+        <div class="gauge-wrap">
+          <svg class="gauge-svg" viewBox="0 0 200 116" role="img" aria-label="Semicircular fire risk gauge">
+            <path class="gauge-track" d="M 20 100 A 80 80 0 0 1 180 100" />
+            <path class="gauge-fill" id="gaugeFill" d="M 20 100 A 80 80 0 0 1 180 100" stroke-dasharray="251.33" stroke-dashoffset="206" />
+          </svg>
+          <div class="gauge-center">
+            <div class="gauge-score" id="gaugeScore" style="color:var(--risk-low);">18%</div>
+            <div class="gauge-label" id="gaugeLabel" style="color:var(--risk-low);">Low Risk</div>
+          </div>
+        </div>
+
+        <div class="gauge-reason" id="gaugeReason">
+          <strong>Why:</strong> Temperature, humidity and smoke are within normal room limits. No flame detected.
+        </div>
+      </div>
+
+      <div class="sensor-grid">
+        <!-- Temperature -->
+        <article class="card sensor-card">
+          <div class="sensor-top">
+            <div class="sensor-name-group">
+              <div class="icon-box med">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>
+              </div>
+              <div>
+                <div class="sensor-name">Temperature</div>
+                <div class="sensor-model">DHT22 Sensor</div>
+              </div>
+            </div>
+            <span class="risk-pill risk-low" id="sensor-temp-pill">Normal</span>
+          </div>
+          <div class="sensor-value-row">
+            <div class="sensor-value" id="sensor-temp-val">29.4<span class="sensor-unit">°C</span></div>
+            <div id="sensor-temp-spark"></div>
+          </div>
+        </article>
+
+        <!-- Humidity -->
+        <article class="card sensor-card">
+          <div class="sensor-top">
+            <div class="sensor-name-group">
+              <div class="icon-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+              </div>
+              <div>
+                <div class="sensor-name">Humidity</div>
+                <div class="sensor-model">DHT22 Sensor</div>
+              </div>
+            </div>
+            <span class="risk-pill risk-low" id="sensor-hum-pill">Normal</span>
+          </div>
+          <div class="sensor-value-row">
+            <div class="sensor-value" id="sensor-hum-val">66<span class="sensor-unit">%</span></div>
+            <div id="sensor-hum-spark"></div>
+          </div>
+        </article>
+
+        <!-- Smoke -->
+        <article class="card sensor-card">
+          <div class="sensor-top">
+            <div class="sensor-name-group">
+              <div class="icon-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+              </div>
+              <div>
+                <div class="sensor-name">Smoke / Gas</div>
+                <div class="sensor-model">MQ-2 Sensor</div>
+              </div>
+            </div>
+            <span class="risk-pill risk-low" id="sensor-smoke-pill">Clear</span>
+          </div>
+          <div class="sensor-value-row">
+            <div class="sensor-value" id="sensor-smoke-val">118<span class="sensor-unit">ppm</span></div>
+            <div id="sensor-smoke-spark"></div>
+          </div>
+        </article>
+
+        <!-- Flame -->
+        <article class="card sensor-card">
+          <div class="sensor-top">
+            <div class="sensor-name-group">
+              <div class="icon-box high">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+              </div>
+              <div>
+                <div class="sensor-name">Flame</div>
+                <div class="sensor-model">IR Flame Sensor</div>
+              </div>
+            </div>
+            <span class="risk-pill risk-low" id="sensor-flame-pill">Safe</span>
+          </div>
+          <div class="sensor-value-row">
+            <div class="sensor-value" id="sensor-flame-val">None</div>
+            <div id="sensor-flame-spark"></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 24-Hour Line Chart -->
+    <section class="card section-gap">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">24-Hour Sensor Trend</h2>
+          <p class="card-caption">Normalized view of smoke, temperature and humidity readings</p>
+        </div>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-swatch" style="background:#5468FF;"></span>Smoke (MQ-2)</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#F39A0B;"></span>Temperature</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#17B26A;"></span>Humidity</span>
+        </div>
+      </div>
+      <div class="chart-wrap" id="trendChart"></div>
+    </section>
+
+    <!-- Bottom Row: Recent Alerts & Device Status -->
+    <section class="grid grid-2 section-gap">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Recent Alerts</h2>
+            <p class="card-caption">Latest Email and Telegram notifications</p>
+          </div>
+          <a href="alerts.html" class="btn btn-secondary btn-sm">View all</a>
+        </div>
+        <div class="list-stack" id="recentAlertsList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Device Status</h2>
+            <p class="card-caption">Registered ESP32 monitoring nodes</p>
+          </div>
+          <a href="devices.html" class="btn btn-secondary btn-sm">Manage</a>
+        </div>
+        <div class="list-stack" id="deviceStatusList"></div>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <span>Fyrax — IoT Fire Risk Monitoring &amp; Alert System</span>
+      <span>Real-time ESP32 fire risk dashboard</span>
+    </footer>
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

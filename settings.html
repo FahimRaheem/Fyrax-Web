@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings — Fyrax</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <meta name="theme-color" content="#2563EB" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a class="nav-brand" href="dashboard.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2c.6 3.2 4 4.8 4 9a4 4 0 1 1-8 0c0-2.1 1-3.8 2.2-5.1C10.5 7.2 11.4 8 12 8c0-2.2-.3-4.2 0-6Z"/>
+            <path d="M12 18a2 2 0 0 0 2-2c0-1.1-.8-2-2-3-1.2 1-2 1.9-2 3a2 2 0 0 0 2 2Z"/>
+          </svg>
+        </span>
+        <span class="fyrax-wordmark-logo">Fyrax</span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
+        <a class="nav-link" href="dashboard.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+          Dashboard
+        </a>
+        <a class="nav-link" href="readings.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          Readings
+        </a>
+        <a class="nav-link" href="alerts.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          Alerts
+        </a>
+        <a class="nav-link" href="devices.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          Device &amp; location
+        </a>
+        <a class="nav-link active" href="settings.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          Settings
+        </a>
+        <a class="nav-link admin-link" href="admin.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+          Admin
+        </a>
+      </nav>
+
+      <div class="nav-right">
+        <a class="avatar-btn" href="index.html" title="Sign out">
+          <span class="avatar-circle">AF</span>
+          <span class="avatar-name">Sign out</span>
+        </a>
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle navigation menu" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Alert Settings</h1>
+        <p class="page-subtitle">Configure risk thresholds, delivery channels and cooldown protection.</p>
+      </div>
+    </div>
+
+    <form id="settingsForm" class="grid grid-2">
+      <!-- Rules & Channels -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Notification Rules</h2>
+            <p class="card-caption">Choose when and how Fyrax notifies you</p>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="thresholdSelect">Alert threshold</label>
+          <select class="select" id="thresholdSelect">
+            <option value="High" selected>High risk only (recommended)</option>
+            <option value="Medium">Medium and High risk</option>
+            <option value="All">All risk changes</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">Email alerts</div>
+            <div class="setting-desc">Send alerts via Gmail SMTP with reason and device location.</div>
+          </div>
+          <label class="switch" aria-label="Toggle email alerts">
+            <input type="checkbox" id="toggleEmail" checked />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">Telegram alerts</div>
+            <div class="setting-desc">Send instant push messages through the Fyrax Telegram bot.</div>
+          </div>
+          <label class="switch" aria-label="Toggle Telegram alerts">
+            <input type="checkbox" id="toggleTelegram" checked />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">5-minute cooldown</div>
+            <div class="setting-desc">Limit repeat alerts to once every 5 minutes per device.</div>
+          </div>
+          <label class="switch" aria-label="Toggle 5-minute cooldown">
+            <input type="checkbox" id="toggleCooldown" checked />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Recipient Details -->
+      <section class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Recipient Channels</h2>
+              <p class="card-caption">Where high-risk alerts are delivered</p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="alertEmail">Alert email address</label>
+            <input class="input" id="alertEmail" type="email" value="fahim@fyrax.lk" placeholder="owner@example.com" required />
+          </div>
+
+          <div class="form-group">
+            <label for="telegramChatId">Telegram Chat ID</label>
+            <input class="input mono" id="telegramChatId" type="text" value="5849201143" placeholder="e.g. 5849201143" required />
+          </div>
+
+          <div id="extraRecipientsList" class="extra-recipients-list"></div>
+
+          <div style="margin-bottom:14px;">
+            <button type="button" id="addRecipientBtn" class="btn btn-secondary btn-sm">
+              + Add recipient channel
+            </button>
+          </div>
+
+          <div id="addRecipientPanel" class="add-recipient-panel" aria-hidden="true">
+            <div style="font-size:0.82rem;font-weight:700;margin-bottom:8px;color:var(--text-primary);">Choose channel to add</div>
+            <div class="recipient-type-grid">
+              <button type="button" class="recipient-type-btn active" data-type="email">New Email address</button>
+              <button type="button" class="recipient-type-btn" data-type="telegram">New Telegram</button>
+            </div>
+            <div class="recipient-input-row">
+              <input class="input" id="newRecipientInput" type="email" placeholder="backup@example.com" />
+              <button type="button" id="confirmAddRecipient" class="btn btn-primary btn-sm" style="height:38px;padding:0 16px;">Add</button>
+              <button type="button" id="cancelAddRecipient" class="btn btn-secondary btn-sm" style="height:38px;padding:0 14px;">Cancel</button>
+            </div>
+          </div>
+
+          <div class="banner" style="margin-top:16px;margin-bottom:0;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            <div>Secrets such as Gmail App Passwords and bot tokens stay in the backend <span class="mono">.env</span> file, never in front-end code.</div>
+          </div>
+        </div>
+
+        <div style="margin-top:22px;display:flex;justify-content:flex-end;">
+          <button type="submit" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
+            </svg>
+            Save settings
+          </button>
+        </div>
+      </section>
+    </form>
+
+    <footer class="page-footer">
+      <span>Fyrax — Alert Settings</span>
+      <span>IoT Fire Risk Monitoring &amp; Alert System</span>
+    </footer>
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
