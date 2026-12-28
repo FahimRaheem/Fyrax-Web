@@ -2156,3 +2156,15 @@ body.auth-body .auth-card {
 .auth-back-btn {
   margin-top: 20px;
 }
+
+.auth-top-brand-right {
+  left: auto;
+  right: 28px;
+}
+
+@media (max-width: 880px) {
+  .auth-top-brand-right {
+    left: auto;
+    right: 16px;
+  }
+}
