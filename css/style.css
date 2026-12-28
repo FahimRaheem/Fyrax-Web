@@ -2110,14 +2110,19 @@ body.auth-body .auth-card {
   height: 18px;
 }
 
-.pw-toggle .icon-eye-off {
+/* Password hidden -> crossed-out eye; password visible -> open eye */
+.pw-toggle .icon-eye {
   display: none;
+}
+
+.pw-toggle .icon-eye-off {
+  display: block;
 }
 
 .pw-toggle.shown .icon-eye {
-  display: none;
+  display: block;
 }
 
 .pw-toggle.shown .icon-eye-off {
-  display: block;
+  display: none;
 }
