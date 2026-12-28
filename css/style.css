@@ -2152,3 +2152,7 @@ body.auth-body .auth-card {
     justify-content: center;
   }
 }
+
+.auth-back-btn {
+  margin-top: 20px;
+}
