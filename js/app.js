@@ -4,7 +4,7 @@
   "use strict";
 
   // Backend API base URL (set local FastAPI server URL inside the quotes)
-  const API_BASE = "";
+  const API_BASE = "http://127.0.0.1:8000";
 
   /* ------------------------------------------------------------------------
      1. Theme Management (Default: System, Saved in localStorage)
@@ -899,12 +899,32 @@
     if (loginForm) {
       const roleSwitch = document.getElementById("loginRoleSwitch");
       const loginEmail = document.getElementById("loginEmail");
+      const loginPassword = document.getElementById("loginPassword");
+      const loginError = document.getElementById("loginPasswordError");
+
+      const clearLoginError = () => {
+        if (loginPassword) loginPassword.classList.remove("input-error");
+        if (loginError) loginError.textContent = "";
+      };
+
+      const showLoginError = (msg) => {
+        if (loginPassword) {
+          loginPassword.classList.add("input-error");
+          loginPassword.focus();
+        }
+        if (loginError) loginError.textContent = msg;
+      };
+
+      if (loginPassword) loginPassword.addEventListener("input", clearLoginError);
+      if (loginEmail) loginEmail.addEventListener("input", clearLoginError);
+
       let selectedRole = "admin";
       if (roleSwitch) {
         const roleBtns = roleSwitch.querySelectorAll(".role-btn");
         roleBtns.forEach((btn) => {
           btn.addEventListener("click", () => {
             selectedRole = btn.dataset.role;
+            clearLoginError();
             roleBtns.forEach((b) => {
               const active = b === btn;
               b.classList.toggle("active", active);
@@ -916,14 +936,15 @@
           });
         });
       }
-      // Send login credentials to FastAPI backend
+      // Send login credentials to FastAPI backend with strict role check
       loginForm.addEventListener("submit", async (e) => {
         e.preventDefault();
+        clearLoginError();
         const email = loginEmail ? loginEmail.value.trim().toLowerCase() : "";
-        const password = document.getElementById("loginPassword")?.value || "";
+        const password = loginPassword ? loginPassword.value : "";
 
         if (!email || !password) {
-          showToast("Please enter email and password.");
+          showLoginError("Please enter both email and password.");
           return;
         }
 
@@ -936,15 +957,25 @@
           const data = await res.json();
 
           if (!res.ok) {
-            showToast(data.detail || "Invalid email or password");
+            const msg = res.status === 401
+              ? "Your password is incorrect or email was not found."
+              : (data.detail || "Sign in failed.");
+            showLoginError(msg);
+            return;
+          }
+
+          // Strict Admin tab check: block regular users from Admin sign-in
+          const accountRole = data.role || "user";
+          if (selectedRole === "admin" && accountRole !== "admin") {
+            showLoginError("This account does not have Admin access.");
             return;
           }
 
           localStorage.setItem("fyrax-token", data.token);
-          localStorage.setItem("fyrax-role", data.role || "user");
+          localStorage.setItem("fyrax-role", accountRole);
           localStorage.setItem("fyrax-user-email", email);
           localStorage.setItem("fyrax-user-name", data.full_name || "");
-          window.location.href = data.role === "admin" ? "admin.html" : "dashboard.html";
+          window.location.href = selectedRole === "admin" ? "admin.html" : "dashboard.html";
         } catch (err) {
           showToast("Backend server is not running on port 8000.");
         }

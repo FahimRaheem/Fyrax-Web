@@ -2459,3 +2459,22 @@ body:not(.auth-body) {
   color: var(--text-secondary);
   line-height: 1.5;
 }
+
+/* Inline red error highlight for wrong password or role mismatch */
+.input.input-error {
+  border-color: #DC2626 !important;
+  background: rgba(220, 38, 38, 0.05);
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+}
+
+.field-error {
+  margin: 6px 0 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #DC2626;
+  min-height: 0;
+}
+
+.field-error:empty {
+  display: none;
+}
