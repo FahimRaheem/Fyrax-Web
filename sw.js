@@ -1,4 +1,4 @@
-/* Fyrax Service Worker — App Shell Cache for PWA Install */
+// Service worker to cache Fyrax files so it can install on mobile
 const CACHE_NAME = "fyrax-pwa-v1";
 const APP_SHELL = [
   "./",

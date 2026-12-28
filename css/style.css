@@ -1,8 +1,4 @@
-/* ============================================================================
-   Fyrax — IoT Fire Risk Monitoring & Alert System
-   Shared Stylesheet (Blue Modern Theme + Dark/Light Mode)
-   Note: Front-end prototype with sample data.
-   ============================================================================ */
+/* Main styles for Fyrax - light/dark theme, forms, dashboard and mobile layout */
 
 /* --- Design Tokens (Light Mode Default — Clean White + Blue Gradient) --- */
 :root {

@@ -1,9 +1,4 @@
-/* ============================================================================
-   Fyrax — Shared JavaScript (Theme, Navigation, Sample Data & Interactivity)
-   Note: Front-end prototype only. In production, data comes from a FastAPI
-   backend and SQLite database (users, devices, sensors, sensor_readings,
-   alerts, alert_settings).
-   ============================================================================ */
+// Shared JS for Fyrax - theme, mobile menu, user device filtering, charts and settings
 
 (function () {
   "use strict";
@@ -890,7 +885,7 @@
               b.setAttribute("aria-selected", String(active));
             });
             if (loginEmail) {
-              loginEmail.value = selectedRole === "admin" ? "fahim@fyrax.lk" : "nimal.shop@gmail.com";
+              loginEmail.placeholder = selectedRole === "admin" ? "example@fyrax.lk" : "you@example.com";
             }
           });
         });
