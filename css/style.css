@@ -2168,3 +2168,132 @@ body.auth-body .auth-card {
     right: 16px;
   }
 }
+
+/* Colour-coded dashboard cards matching Fyrax blue/cyan/violet theme */
+.icon-box.cyan {
+  background: rgba(14, 165, 233, 0.14);
+  color: #0284C7;
+}
+
+.card.tone-blue,
+.card.tone-amber,
+.card.tone-green,
+.card.tone-violet,
+.card.tone-sky,
+.card.tone-cyan,
+.card.tone-indigo,
+.card.tone-rose {
+  position: relative;
+  overflow: hidden;
+  border-width: 1px;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.card.tone-blue::before,
+.card.tone-amber::before,
+.card.tone-green::before,
+.card.tone-violet::before,
+.card.tone-sky::before,
+.card.tone-cyan::before,
+.card.tone-indigo::before,
+.card.tone-rose::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+}
+
+.card.tone-blue {
+  background: linear-gradient(145deg, #FFFFFF 0%, #EFF6FF 100%);
+  border-color: #BFDBFE;
+}
+.card.tone-blue::before { background: linear-gradient(90deg, #1D4ED8, #3B82F6); }
+
+.card.tone-amber {
+  background: linear-gradient(145deg, #FFFFFF 0%, #FFFBEB 100%);
+  border-color: #FDE68A;
+}
+.card.tone-amber::before { background: linear-gradient(90deg, #D97706, #F59E0B); }
+
+.card.tone-green {
+  background: linear-gradient(145deg, #FFFFFF 0%, #ECFDF5 100%);
+  border-color: #A7F3D0;
+}
+.card.tone-green::before { background: linear-gradient(90deg, #059669, #10B981); }
+
+.card.tone-violet {
+  background: linear-gradient(145deg, #FFFFFF 0%, #F5F3FF 100%);
+  border-color: #DDD6FE;
+}
+.card.tone-violet::before { background: linear-gradient(90deg, #6D28D9, #8B5CF6); }
+
+.card.tone-sky {
+  background: linear-gradient(155deg, #FFFFFF 0%, #F0F9FF 60%, #E0F2FE 100%);
+  border-color: #BAE6FD;
+}
+.card.tone-sky::before { background: linear-gradient(90deg, #0F249E, #2563EB, #0EA5E9); }
+
+.card.tone-cyan {
+  background: linear-gradient(145deg, #FFFFFF 0%, #ECFEFF 100%);
+  border-color: #A5F3FC;
+}
+.card.tone-cyan::before { background: linear-gradient(90deg, #0284C7, #06B6D4); }
+
+.card.tone-indigo {
+  background: linear-gradient(145deg, #FFFFFF 0%, #EEF2FF 100%);
+  border-color: #C7D2FE;
+}
+.card.tone-indigo::before { background: linear-gradient(90deg, #3730A3, #6366F1); }
+
+.card.tone-rose {
+  background: linear-gradient(145deg, #FFFFFF 0%, #FEF2F2 100%);
+  border-color: #FECACA;
+}
+.card.tone-rose::before { background: linear-gradient(90deg, #DC2626, #F97316); }
+
+.card.tone-blue:hover,
+.card.tone-amber:hover,
+.card.tone-green:hover,
+.card.tone-violet:hover,
+.card.tone-sky:hover,
+.card.tone-cyan:hover,
+.card.tone-indigo:hover,
+.card.tone-rose:hover {
+  transform: translateY(-2px);
+}
+
+/* Dark mode overrides for colour-coded dashboard cards */
+[data-theme="dark"] .card.tone-blue {
+  background: linear-gradient(145deg, rgba(30, 58, 138, 0.28) 0%, var(--surface) 100%);
+  border-color: rgba(59, 130, 246, 0.35);
+}
+[data-theme="dark"] .card.tone-amber {
+  background: linear-gradient(145deg, rgba(146, 64, 14, 0.26) 0%, var(--surface) 100%);
+  border-color: rgba(245, 158, 11, 0.35);
+}
+[data-theme="dark"] .card.tone-green {
+  background: linear-gradient(145deg, rgba(6, 95, 70, 0.28) 0%, var(--surface) 100%);
+  border-color: rgba(16, 185, 129, 0.35);
+}
+[data-theme="dark"] .card.tone-violet {
+  background: linear-gradient(145deg, rgba(91, 33, 182, 0.28) 0%, var(--surface) 100%);
+  border-color: rgba(139, 92, 246, 0.35);
+}
+[data-theme="dark"] .card.tone-sky {
+  background: linear-gradient(155deg, rgba(12, 74, 110, 0.32) 0%, var(--surface) 100%);
+  border-color: rgba(14, 165, 233, 0.35);
+}
+[data-theme="dark"] .card.tone-cyan {
+  background: linear-gradient(145deg, rgba(14, 116, 144, 0.28) 0%, var(--surface) 100%);
+  border-color: rgba(6, 182, 212, 0.35);
+}
+[data-theme="dark"] .card.tone-indigo {
+  background: linear-gradient(145deg, rgba(55, 48, 163, 0.28) 0%, var(--surface) 100%);
+  border-color: rgba(99, 102, 241, 0.35);
+}
+[data-theme="dark"] .card.tone-rose {
+  background: linear-gradient(145deg, rgba(153, 27, 27, 0.26) 0%, var(--surface) 100%);
+  border-color: rgba(239, 68, 68, 0.35);
+}
