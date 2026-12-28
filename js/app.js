@@ -3,6 +3,9 @@
 (function () {
   "use strict";
 
+  // Backend API base URL (set local FastAPI server URL inside the quotes)
+  const API_BASE = "";
+
   /* ------------------------------------------------------------------------
      1. Theme Management (Default: System, Saved in localStorage)
      ------------------------------------------------------------------------ */
@@ -55,6 +58,29 @@
     el.classList.add("show");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+  }
+
+  // Show a centered success popup modal with an action button
+  function showSuccessPopup(title, message, buttonText, redirectUrl) {
+    const backdrop = document.createElement("div");
+    backdrop.className = "popup-backdrop";
+    backdrop.innerHTML = `
+      <div class="popup-card" role="dialog" aria-modal="true">
+        <div class="popup-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 6 9 17l-5-5"/>
+          </svg>
+        </div>
+        <h2>${title}</h2>
+        <p>${message}</p>
+        <button type="button" class="btn btn-primary btn-block" id="popupActionBtn">${buttonText}</button>
+      </div>
+    `;
+    document.body.appendChild(backdrop);
+    document.getElementById("popupActionBtn").addEventListener("click", () => {
+      backdrop.remove();
+      if (redirectUrl) window.location.href = redirectUrl;
+    });
   }
 
   /* ------------------------------------------------------------------------
@@ -890,12 +916,38 @@
           });
         });
       }
-      loginForm.addEventListener("submit", (e) => {
+      // Send login credentials to FastAPI backend
+      loginForm.addEventListener("submit", async (e) => {
         e.preventDefault();
-        localStorage.setItem("fyrax-role", selectedRole);
-        const enteredEmail = loginEmail ? loginEmail.value.trim().toLowerCase() : "";
-        if (enteredEmail) localStorage.setItem("fyrax-user-email", enteredEmail);
-        window.location.href = selectedRole === "admin" ? "admin.html" : "dashboard.html";
+        const email = loginEmail ? loginEmail.value.trim().toLowerCase() : "";
+        const password = document.getElementById("loginPassword")?.value || "";
+
+        if (!email || !password) {
+          showToast("Please enter email and password.");
+          return;
+        }
+
+        try {
+          const res = await fetch(`${API_BASE}/api/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password })
+          });
+          const data = await res.json();
+
+          if (!res.ok) {
+            showToast(data.detail || "Invalid email or password");
+            return;
+          }
+
+          localStorage.setItem("fyrax-token", data.token);
+          localStorage.setItem("fyrax-role", data.role || "user");
+          localStorage.setItem("fyrax-user-email", email);
+          localStorage.setItem("fyrax-user-name", data.full_name || "");
+          window.location.href = data.role === "admin" ? "admin.html" : "dashboard.html";
+        } catch (err) {
+          showToast("Backend server is not running on port 8000.");
+        }
       });
     }
 
@@ -927,7 +979,8 @@
         syncStateFields();
       }
 
-      regForm.addEventListener("submit", (e) => {
+      // Send registration form data to FastAPI backend
+      regForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         const pw = document.getElementById("regPassword").value;
         const cpw = document.getElementById("regConfirmPassword").value;
@@ -935,12 +988,40 @@
           showToast("Passwords do not match. Try again.");
           return;
         }
-        const regEmailEl = document.getElementById("regEmail");
-        if (regEmailEl && regEmailEl.value.trim()) {
-          localStorage.setItem("fyrax-user-email", regEmailEl.value.trim().toLowerCase());
+
+        const payload = {
+          full_name: document.getElementById("regName").value.trim(),
+          phone: document.getElementById("regPhone").value.trim(),
+          email: document.getElementById("regEmail").value.trim().toLowerCase(),
+          street_address: document.getElementById("regStreet").value.trim(),
+          suburb: document.getElementById("regSuburb").value.trim(),
+          state: document.getElementById("regState").value,
+          postcode: document.getElementById("regPostcode").value.trim(),
+          password: pw
+        };
+
+        try {
+          const res = await fetch(`${API_BASE}/api/register`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+
+          if (!res.ok) {
+            showToast(data.detail || "Registration failed.");
+            return;
+          }
+
+          showSuccessPopup(
+            "Account Created!",
+            "Registration was successful. Sign in to access the dashboard.",
+            "Continue to sign in",
+            "index.html"
+          );
+        } catch (err) {
+          showToast("Backend server is not running on port 8000.");
         }
-        localStorage.setItem("fyrax-role", "user");
-        window.location.href = "dashboard.html";
       });
     }
 
@@ -961,6 +1042,13 @@
      13. Initialize Everything on DOM Ready
      ------------------------------------------------------------------------ */
   document.addEventListener("DOMContentLoaded", () => {
+    // Redirect to login if session token is missing on protected pages
+    const isAuthPage = /(index|register)\.html$/i.test(window.location.pathname) || window.location.pathname.endsWith("/");
+    if (!isAuthPage && !localStorage.getItem("fyrax-token")) {
+      window.location.replace("index.html");
+      return;
+    }
+
     // Role-based access control: hide Admin link & block admin.html for Users
     const currentRole = localStorage.getItem("fyrax-role") || "user";
     const isAdminUser = currentRole === "admin";
