@@ -2297,3 +2297,42 @@ body.auth-body .auth-card {
   background: linear-gradient(145deg, rgba(153, 27, 27, 0.26) 0%, var(--surface) 100%);
   border-color: rgba(239, 68, 68, 0.35);
 }
+
+/* Soft light-blue ambient page background behind cards */
+body:not(.auth-body) {
+  background-color: #F4F8FF;
+  background-image:
+    radial-gradient(ellipse 680px 420px at 8% 10%, rgba(186, 230, 253, 0.55) 0%, transparent 70%),
+    radial-gradient(ellipse 720px 460px at 92% 16%, rgba(191, 219, 254, 0.50) 0%, transparent 70%),
+    radial-gradient(ellipse 640px 420px at 22% 88%, rgba(219, 234, 254, 0.52) 0%, transparent 70%),
+    radial-gradient(ellipse 600px 400px at 85% 84%, rgba(224, 231, 255, 0.42) 0%, transparent 70%);
+  background-attachment: fixed;
+}
+
+[data-theme="dark"] body:not(.auth-body) {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse 680px 420px at 10% 10%, rgba(37, 99, 235, 0.14) 0%, transparent 70%),
+    radial-gradient(ellipse 620px 420px at 90% 85%, rgba(14, 165, 233, 0.12) 0%, transparent 70%);
+}
+
+/* Small section labels to categorise dashboard parts with clean spacing */
+.dash-section-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 22px 0 10px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.dash-section-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--indigo);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
