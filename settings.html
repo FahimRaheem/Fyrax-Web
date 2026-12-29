@@ -139,6 +139,14 @@
           <div class="form-group">
             <label for="telegramChatId">Telegram Chat ID</label>
             <input class="input mono" id="telegramChatId" type="text" placeholder="e.g. 5849201143" />
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+              <button type="button" id="connectTelegramBtn" class="btn btn-secondary btn-sm">Connect Telegram</button>
+              <button type="button" id="syncTelegramBtn" class="btn btn-secondary btn-sm">Check connection</button>
+              <button type="button" id="testTelegramBtn" class="btn btn-secondary btn-sm">Send test</button>
+            </div>
+            <div id="telegramConnectHint" style="margin-top:6px;font-size:0.78rem;color:var(--text-muted);">
+              Click Connect Telegram, press Start in the bot, then click Check connection.
+            </div>
           </div>
 
           <div id="extraRecipientsList" class="extra-recipients-list"></div>

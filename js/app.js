@@ -54,7 +54,14 @@
       el.setAttribute("aria-live", "polite");
       document.body.appendChild(el);
     }
-    el.textContent = message;
+    // Format array or object API error details safely into readable text
+    let text = message;
+    if (Array.isArray(message)) {
+      text = message.map((item) => item && item.msg ? item.msg : String(item)).join(", ");
+    } else if (message && typeof message === "object") {
+      text = message.detail || message.msg || message.message || JSON.stringify(message);
+    }
+    el.textContent = String(text || "");
     el.classList.add("show");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
@@ -1040,7 +1047,7 @@
       if (!token) return;
       try {
         const res = await fetch(`${API_BASE}/api/settings`, {
-          headers: { Authorization: `Bearer ${token}` }
+          headers: { "X-Session-Token": token }
         });
         if (!res.ok) return;
         const data = await res.json();
@@ -1168,7 +1175,7 @@
           method: "PUT",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
+            "X-Session-Token": token
           },
           body: JSON.stringify(payload)
         });
@@ -1183,6 +1190,87 @@
         showToast("Backend server is not running on port 8000.");
       }
     });
+
+    // 1-click Telegram connect buttons
+    const connectTgBtn = document.getElementById("connectTelegramBtn");
+    const syncTgBtn = document.getElementById("syncTelegramBtn");
+    const testTgBtn = document.getElementById("testTelegramBtn");
+    const hintTgEl = document.getElementById("telegramConnectHint");
+
+    if (connectTgBtn) {
+      connectTgBtn.addEventListener("click", async () => {
+        if (!token) {
+          showToast("Please sign in first.");
+          return;
+        }
+        try {
+          const res = await fetch(`${API_BASE}/api/settings/telegram-connect-link`, {
+            headers: { "X-Session-Token": token }
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            showToast(data.detail || "Telegram bot is not configured yet.");
+            return;
+          }
+          window.open(data.deep_link, "_blank", "noopener");
+          if (hintTgEl) {
+            hintTgEl.textContent = `Opened @${data.bot_username}. Press Start in Telegram, then click Check connection.`;
+          }
+        } catch (err) {
+          showToast("Backend server is not running on port 8000.");
+        }
+      });
+    }
+
+    if (syncTgBtn) {
+      syncTgBtn.addEventListener("click", async () => {
+        if (!token) {
+          showToast("Please sign in first.");
+          return;
+        }
+        try {
+          const res = await fetch(`${API_BASE}/api/settings/telegram-sync`, {
+            method: "POST",
+            headers: { "X-Session-Token": token }
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            showToast(data.detail || "Could not find Start message yet.");
+            return;
+          }
+          if (data.settings) applySettings(data.settings);
+          if (hintTgEl) {
+            hintTgEl.textContent = `Connected! Chat ID ${data.telegram_chat_id} saved to database.`;
+          }
+          showToast("Telegram connected and saved!");
+        } catch (err) {
+          showToast("Backend server is not running on port 8000.");
+        }
+      });
+    }
+
+    if (testTgBtn) {
+      testTgBtn.addEventListener("click", async () => {
+        if (!token) {
+          showToast("Please sign in first.");
+          return;
+        }
+        try {
+          const res = await fetch(`${API_BASE}/api/settings/test-telegram`, {
+            method: "POST",
+            headers: { "X-Session-Token": token }
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            showToast(data.detail || "Could not send test message.");
+            return;
+          }
+          showToast("Test Telegram message sent!");
+        } catch (err) {
+          showToast("Backend server is not running on port 8000.");
+        }
+      });
+    }
   }
 
   /* ------------------------------------------------------------------------
