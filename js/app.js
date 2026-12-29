@@ -327,9 +327,10 @@
     const container = document.getElementById("trendChart");
     if (!container) return;
 
-    const smoke = BASE_SMOKE.slice(0, -1).concat(state.chartEnd.smoke);
-    const temp = BASE_TEMP.slice(0, -1).concat(state.chartEnd.temp);
-    const hum = BASE_HUM.slice(0, -1).concat(state.chartEnd.hum);
+    const end = state.chartEnd || { smoke: 10, temp: 25, hum: 60 };
+    const smoke = BASE_SMOKE.slice(0, -1).concat(end.smoke);
+    const temp = BASE_TEMP.slice(0, -1).concat(end.temp);
+    const hum = BASE_HUM.slice(0, -1).concat(end.hum);
 
     const W = 820, H = 260, pL = 46, pR = 18, pT = 18, pB = 34;
     const plotW = W - pL - pR;
@@ -409,8 +410,7 @@
         humidity: { value: "—", unit: "%", status: "Waiting", level: "low", spark: [0, 0, 0, 0] },
         smoke: { value: "—", unit: "ppm", status: "Waiting", level: "low", spark: [0, 0, 0, 0] },
         flame: { value: "None", unit: "", status: "Clear", level: "low", spark: [0, 0, 0, 0] },
-        chartTemp: [25, 25, 25, 25, 25, 25],
-        chartSmoke: [10, 10, 10, 10, 10, 10]
+        chartEnd: { smoke: 10, temp: 25, hum: 60 }
       };
     }
 
@@ -472,8 +472,7 @@
         level: flameOn ? "high" : "low",
         spark: flameSeries.length > 1 ? flameSeries : [flameOn ? 100 : 10, flameOn ? 100 : 10]
       },
-      chartTemp: tempSeries.length >= 2 ? tempSeries : [tVal, tVal],
-      chartSmoke: smokeSeries.length >= 2 ? smokeSeries : [sVal, sVal]
+      chartEnd: { smoke: sVal, temp: tVal, hum: hVal }
     };
   }
 
@@ -1000,7 +999,7 @@
           if (formCard) formCard.style.display = "none";
           showSuccessPopup(
             "Device Added!",
-            `Save this API token for <strong>${data.device_code}</strong> in the ESP32 code:<br/><br/><code class="mono" style="word-break:break-all;font-size:0.82rem;background:#F1F5F9;padding:6px 10px;border-radius:8px;display:inline-block;">${data.api_token}</code>`,
+            `Save this API token for <strong>${data.device_code}</strong> in the ESP32 code:<br/><br/><code class="mono" style="word-break:break-all;font-size:0.82rem;background:var(--surface-alt);color:var(--text-primary);padding:6px 10px;border-radius:8px;display:inline-block;">${data.api_token}</code>`,
             "Done",
             ""
           );
@@ -1266,7 +1265,7 @@
         const countLabel = `${devList.length} ${devList.length === 1 ? "device" : "devices"}`;
         const itemsHtml = devList.length
           ? devList.map((d) => `
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:var(--surface-soft, #F8FAFC);border:1px solid var(--border, #E2E8F0);">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);">
                 <div>
                   <strong style="font-size:0.93rem;">${d.device_name}</strong>
                   <span class="mono" style="font-size:0.8rem;color:var(--text-muted);margin-left:8px;">${d.device_code}</span>
