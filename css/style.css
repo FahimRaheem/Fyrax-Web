@@ -2052,12 +2052,9 @@ body.auth-body .auth-card {
   color: transparent;
 }
 
-.nav-brand .fyrax-wordmark-logo {
-  font-size: 1.55rem;
-}
-
+.nav-brand .fyrax-wordmark-logo,
 .auth-top-brand .fyrax-wordmark-logo {
-  font-size: 1.65rem;
+  font-size: 1.55rem;
 }
 
 .auth-hero .auth-brand .fyrax-wordmark-logo {
@@ -2070,18 +2067,19 @@ body.auth-body .auth-card {
   display: none;
 }
 
-/* Custom Fyrax logo mark next to wordmark */
-.fyrax-logo-mark {
-  width: 28px;
-  height: 28px;
+/* Custom Fyrax logo mark matched to wordmark height */
+.fyrax-logo-mark,
+.auth-top-brand .fyrax-logo-mark {
+  width: 24px;
+  height: 24px;
   object-fit: contain;
   display: block;
   flex-shrink: 0;
 }
 
-.auth-top-brand .fyrax-logo-mark {
-  width: 32px;
-  height: 32px;
+.nav-brand,
+.auth-top-brand {
+  gap: 8px;
 }
 
 /* Password show/hide toggle */
