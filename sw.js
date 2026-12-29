@@ -1,5 +1,5 @@
 // Service worker to cache Fyrax files so it can install on mobile
-const CACHE_NAME = "fyrax-pwa-v1";
+const CACHE_NAME = "fyrax-pwa-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -13,9 +13,7 @@ const APP_SHELL = [
   "./css/style.css",
   "./js/app.js",
   "./manifest.json",
-  "./icons/fyrax-icon.svg",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png"
+  "./icons/logo-mark.svg"
 ];
 
 self.addEventListener("install", (event) => {

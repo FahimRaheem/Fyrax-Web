@@ -2072,16 +2072,16 @@ body.auth-body .auth-card {
 
 /* Custom Fyrax logo mark next to wordmark */
 .fyrax-logo-mark {
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   object-fit: contain;
   display: block;
   flex-shrink: 0;
 }
 
 .auth-top-brand .fyrax-logo-mark {
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
 }
 
 /* Password show/hide toggle */
