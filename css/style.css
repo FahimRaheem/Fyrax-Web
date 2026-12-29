@@ -2070,6 +2070,20 @@ body.auth-body .auth-card {
   display: none;
 }
 
+/* Custom Fyrax logo mark next to wordmark */
+.fyrax-logo-mark {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
+}
+
+.auth-top-brand .fyrax-logo-mark {
+  width: 36px;
+  height: 36px;
+}
+
 /* Password show/hide toggle */
 .pw-wrap {
   position: relative;
