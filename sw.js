@@ -1,5 +1,5 @@
 // Service worker to cache Fyrax files so it can install on mobile
-const CACHE_NAME = "fyrax-pwa-v5";
+const CACHE_NAME = "fyrax-pwa-v11";
 const APP_SHELL = [
   "./",
   "./index.html",

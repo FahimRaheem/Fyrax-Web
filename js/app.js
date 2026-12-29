@@ -650,50 +650,170 @@
     const grid = document.getElementById("devicesGrid");
     if (!grid) return;
 
-    const userDevices = getUserDevices();
-    if (userDevices.length === 0) {
-      grid.innerHTML = `<article class="card" style="grid-column:1 / -1;text-align:center;padding:34px 20px;"><h2 class="card-title">No devices connected</h2><p class="card-caption" style="margin-top:6px;">Only ESP32 devices linked to your account (${getActiveUserEmail()}) appear here.</p></article>`;
-      return;
+    const token = localStorage.getItem("fyrax-token") || "";
+    const role = (localStorage.getItem("fyrax-role") || "user").toLowerCase();
+    const myEmail = localStorage.getItem("fyrax-user-email") || "";
+    const openBtn = document.getElementById("openAddDeviceBtn");
+    const cancelBtn = document.getElementById("cancelAddDeviceBtn");
+    const formCard = document.getElementById("addDeviceCard");
+    const form = document.getElementById("addDeviceForm");
+
+    // Admin only views devices added by users; regular users can add unlimited devices
+    if (role === "admin") {
+      if (openBtn) openBtn.style.display = "none";
+      if (formCard) formCard.style.display = "none";
     }
 
-    grid.innerHTML = userDevices.map((d) => `
-      <article class="card">
-        <div class="device-card-head">
-          <div>
-            <h2 class="card-title" style="font-size:1.1rem;">${d.name}</h2>
-            <p class="card-caption mono">${d.code} · ${d.district}</p>
-          </div>
-          <span class="status-chip ${d.online ? "" : "offline"}">
-            <span class="status-dot"></span> ${d.online ? "Online" : "Offline"}
-          </span>
-        </div>
+    // Toggle Add Device form card
+    if (openBtn && formCard) {
+      openBtn.addEventListener("click", () => {
+        const isHidden = formCard.style.display === "none";
+        formCard.style.display = isHidden ? "block" : "none";
+        if (isHidden) {
+          const codeInput = document.getElementById("devCode");
+          if (codeInput) codeInput.focus();
+        }
+      });
+    }
+    if (cancelBtn && formCard) {
+      cancelBtn.addEventListener("click", () => {
+        formCard.style.display = "none";
+      });
+    }
 
-        <div class="device-meta-grid">
-          <div class="meta-box">
-            <span>Current risk</span>
-            <div style="margin-top:4px;">${riskPillHTML(d.risk)}</div>
-          </div>
-          <div class="meta-box">
-            <span>Last seen</span>
-            <strong class="mono">${d.lastSeen}</strong>
-          </div>
-          <div class="meta-box" style="grid-column:span 2;">
-            <span>Address</span>
-            <strong>${d.address}</strong>
-          </div>
-        </div>
+    const searchInput = document.getElementById("deviceSearchInput");
+    let allDevices = [];
 
-        <div class="sensor-chips">
-          ${d.sensors.map((s) => `<span class="tag">${s}</span>`).join("")}
-          <span class="tag neutral mono">Uptime ${d.uptime}</span>
-        </div>
+    // Render compact single-row table for matched devices
+    function renderDevicesTable(list) {
+      if (allDevices.length === 0) {
+        const emptyMsg = role === "admin"
+          ? "No devices have been added by users yet."
+          : "Click <strong>+ Add Device</strong> above to link the first ESP32 node.";
+        grid.innerHTML = `<article class="card" style="grid-column:1 / -1;text-align:center;padding:34px 20px;"><h2 class="card-title">No devices connected</h2><p class="card-caption" style="margin-top:6px;">${emptyMsg}</p></article>`;
+        return;
+      }
+      if (list.length === 0) {
+        grid.innerHTML = `<article class="card" style="grid-column:1 / -1;text-align:center;padding:24px 20px;"><p class="card-caption">No matching devices found.</p></article>`;
+        return;
+      }
+      grid.innerHTML = `
+        <article class="card" style="grid-column:1 / -1;">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Device</th>
+                  <th>Code</th>
+                  <th>Owner</th>
+                  <th>Premises Address</th>
+                  <th>Registered</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${list.map((d) => {
+                  const fullAddress = `${d.street_address}, ${d.suburb}, ${d.state} ${d.postcode}`;
+                  const addedDate = d.created_at ? new Date(d.created_at).toLocaleDateString() : "";
+                  const ownerLabel = d.owner_name || d.owner_email || "—";
+                  return `
+                    <tr>
+                      <td style="font-weight:700;white-space:nowrap;">${d.device_name}</td>
+                      <td class="mono" style="font-size:0.83rem;white-space:nowrap;">${d.device_code}</td>
+                      <td style="white-space:nowrap;">${ownerLabel}</td>
+                      <td style="font-size:0.88rem;">${fullAddress}</td>
+                      <td class="mono" style="font-size:0.83rem;white-space:nowrap;">${addedDate}</td>
+                      <td><span class="status-chip"><span class="status-dot"></span> Paired</span></td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </article>
+      `;
+    }
 
-        <div class="map-box">
-          ${stylizedMapSVG(d)}
-          <span class="map-caption mono">${d.coords}</span>
-        </div>
-      </article>
-    `).join("");
+    function applyDeviceFilter() {
+      const term = searchInput ? searchInput.value.trim().toLowerCase() : "";
+      if (!term) {
+        renderDevicesTable(allDevices);
+        return;
+      }
+      const filtered = allDevices.filter((d) => {
+        const text = `${d.device_name} ${d.device_code} ${d.owner_name || ""} ${d.owner_email || ""} ${d.street_address} ${d.suburb} ${d.state} ${d.postcode}`.toLowerCase();
+        return text.includes(term);
+      });
+      renderDevicesTable(filtered);
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener("input", applyDeviceFilter);
+    }
+
+    // Load devices linked to the logged-in account from FastAPI
+    async function loadDevices() {
+      try {
+        const res = await fetch(`${API_BASE}/api/devices`, {
+          headers: { "X-Session-Token": token }
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          grid.innerHTML = `<article class="card" style="grid-column:1 / -1;text-align:center;padding:34px 20px;"><h2 class="card-title">Could not load devices</h2><p class="card-caption" style="margin-top:6px;">${data.detail || "Sign in again and refresh."}</p></article>`;
+          return;
+        }
+        allDevices = data.devices || [];
+        applyDeviceFilter();
+      } catch (err) {
+        grid.innerHTML = `<article class="card" style="grid-column:1 / -1;text-align:center;padding:34px 20px;"><h2 class="card-title">Backend server is not running on port 8000.</h2></article>`;
+      }
+    }
+
+    // Submit new ESP32 device and show generated API token
+    if (form) {
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const payload = {
+          device_code: document.getElementById("devCode").value.trim().toUpperCase(),
+          device_name: document.getElementById("devName").value.trim(),
+          street_address: document.getElementById("devStreet").value.trim(),
+          suburb: document.getElementById("devSuburb").value.trim(),
+          state: document.getElementById("devState").value,
+          postcode: document.getElementById("devPostcode").value.trim(),
+          owner_email: myEmail
+        };
+
+        try {
+          const res = await fetch(`${API_BASE}/api/devices`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Session-Token": token
+            },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            showToast(data.detail || "Could not add device.");
+            return;
+          }
+
+          form.reset();
+          if (formCard) formCard.style.display = "none";
+          showSuccessPopup(
+            "Device Added!",
+            `Save this API token for <strong>${data.device_code}</strong> in the ESP32 code:<br/><br/><code class="mono" style="word-break:break-all;font-size:0.82rem;background:#F1F5F9;padding:6px 10px;border-radius:8px;display:inline-block;">${data.api_token}</code>`,
+            "Done",
+            ""
+          );
+          loadDevices();
+        } catch (err) {
+          showToast("Backend server is not running on port 8000.");
+        }
+      });
+    }
+
+    loadDevices();
   }
 
   /* ------------------------------------------------------------------------
@@ -834,37 +954,50 @@
     const tbody = document.getElementById("adminUsersBody");
     if (!tbody) return;
 
-    function renderAdmin() {
-      const total = USERS_DATA.length;
-      const active = USERS_DATA.filter((u) => u.active).length;
-      const devicesSum = USERS_DATA.reduce((s, u) => s + u.devices, 0);
-      const admins = USERS_DATA.filter((u) => u.role === "Admin").length;
+    const searchInput = document.getElementById("adminSearchInput");
+    const token = localStorage.getItem("fyrax-token") || "";
+    let allUsers = [];
+
+    // Update top KPI cards using the full user list
+    function updateStats(users) {
+      const total = users.length;
+      const active = users.filter((u) => u.is_active).length;
+      const devicesSum = users.reduce((s, u) => s + (u.devices || 0), 0);
+      const admins = users.filter((u) => u.role === "admin").length;
 
       document.getElementById("statTotalUsers").textContent = total;
       document.getElementById("statActiveUsers").textContent = active;
       document.getElementById("statDevicesReg").textContent = devicesSum;
       document.getElementById("statAdmins").textContent = admins;
+    }
 
-      tbody.innerHTML = USERS_DATA.map((u) => `
+    // Render filtered rows and bind role/status actions
+    function renderRows(list) {
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px;">No matching users found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map((u) => `
         <tr>
-          <td style="font-weight:700;">${u.name}</td>
+          <td style="font-weight:700;">${u.full_name}</td>
           <td class="mono" style="font-size:0.83rem;">${u.email}</td>
           <td class="mono" style="font-size:0.83rem;">${u.phone}</td>
-          <td>${u.district}</td>
+          <td>${u.location}</td>
           <td class="mono">${u.devices}</td>
           <td>
-            ${u.role === "Admin"
+            ${u.role === "admin"
               ? `<span class="tag violet">Admin</span>`
               : `<span class="tag neutral">User</span>`}
-            ${!u.active ? `<span class="risk-pill risk-high" style="margin-left:6px;">Disabled</span>` : ""}
+            ${!u.is_active ? `<span class="risk-pill risk-high" style="margin-left:6px;">Disabled</span>` : ""}
           </td>
           <td>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button type="button" class="btn btn-sm btn-violet" data-action="role" data-id="${u.id}">
-                ${u.role === "Admin" ? "Set user" : "Make admin"}
+                ${u.role === "admin" ? "Set user" : "Make admin"}
               </button>
-              <button type="button" class="btn btn-sm ${u.active ? "btn-danger-soft" : "btn-success-soft"}" data-action="status" data-id="${u.id}">
-                ${u.active ? "Disable" : "Enable"}
+              <button type="button" class="btn btn-sm ${u.is_active ? "btn-danger-soft" : "btn-success-soft"}" data-action="status" data-id="${u.id}">
+                ${u.is_active ? "Disable" : "Enable"}
               </button>
             </div>
           </td>
@@ -872,23 +1005,131 @@
       `).join("");
 
       tbody.querySelectorAll("button").forEach((btn) => {
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", async () => {
           const id = Number(btn.dataset.id);
-          const user = USERS_DATA.find((x) => x.id === id);
+          const user = allUsers.find((x) => x.id === id);
           if (!user) return;
-          if (btn.dataset.action === "role") {
-            user.role = user.role === "Admin" ? "User" : "Admin";
-            showToast(`${user.name} is now ${user.role}`);
-          } else {
-            user.active = !user.active;
-            showToast(`${user.name} ${user.active ? "enabled" : "disabled"}`);
+
+          try {
+            if (btn.dataset.action === "role") {
+              const nextRole = user.role === "admin" ? "user" : "admin";
+              const res = await fetch(`${API_BASE}/api/admin/users/${id}/role`, {
+                method: "PATCH",
+                headers: {
+                  "Content-Type": "application/json",
+                  "X-Session-Token": token
+                },
+                body: JSON.stringify({ role: nextRole })
+              });
+              const data = await res.json();
+              if (!res.ok) {
+                showToast(data.detail || "Role update failed.");
+                return;
+              }
+              user.role = data.role;
+              showToast(`${user.full_name} is now ${data.role}`);
+            } else {
+              const nextActive = !user.is_active;
+              const res = await fetch(`${API_BASE}/api/admin/users/${id}/status`, {
+                method: "PATCH",
+                headers: {
+                  "Content-Type": "application/json",
+                  "X-Session-Token": token
+                },
+                body: JSON.stringify({ is_active: nextActive })
+              });
+              const data = await res.json();
+              if (!res.ok) {
+                showToast(data.detail || "Status update failed.");
+                return;
+              }
+              user.is_active = data.is_active;
+              showToast(`${user.full_name} ${data.is_active ? "enabled" : "disabled"}`);
+            }
+            updateStats(allUsers);
+            applyFilter();
+          } catch (err) {
+            showToast("Backend server is not running on port 8000.");
           }
-          renderAdmin();
         });
       });
     }
 
-    renderAdmin();
+    // Render devices grouped under each user name heading
+    function renderDevicesByUser(list) {
+      const container = document.getElementById("adminDevicesByUser");
+      if (!container) return;
+      if (!list.length) {
+        container.innerHTML = `<p style="color:var(--text-muted);text-align:center;padding:16px;">No matching users found.</p>`;
+        return;
+      }
+      container.innerHTML = list.map((u) => {
+        const devList = Array.isArray(u.device_list) ? u.device_list : [];
+        const countLabel = `${devList.length} ${devList.length === 1 ? "device" : "devices"}`;
+        const itemsHtml = devList.length
+          ? devList.map((d) => `
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:var(--surface-soft, #F8FAFC);border:1px solid var(--border, #E2E8F0);">
+                <div>
+                  <strong style="font-size:0.93rem;">${d.device_name}</strong>
+                  <span class="mono" style="font-size:0.8rem;color:var(--text-muted);margin-left:8px;">${d.device_code}</span>
+                </div>
+                <span style="font-size:0.82rem;color:var(--text-muted);">${d.address}</span>
+              </div>
+            `).join("")
+          : `<p style="font-size:0.85rem;color:var(--text-muted);margin:0;">No devices added yet.</p>`;
+        return `
+          <div style="border:1px solid var(--border, #E2E8F0);border-radius:14px;padding:14px 16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+              <div>
+                <h3 style="margin:0;font-size:1rem;font-weight:700;">${u.full_name}</h3>
+                <span class="mono" style="font-size:0.78rem;color:var(--text-muted);">${u.email}</span>
+              </div>
+              <span class="tag ${devList.length ? "" : "neutral"} mono">${countLabel}</span>
+            </div>
+            <div style="display:grid;gap:8px;">${itemsHtml}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function applyFilter() {
+      const term = searchInput ? searchInput.value.trim().toLowerCase() : "";
+      if (!term) {
+        renderRows(allUsers);
+        renderDevicesByUser(allUsers);
+        return;
+      }
+      const filtered = allUsers.filter((u) => {
+        const text = `${u.full_name} ${u.email} ${u.phone} ${u.location}`.toLowerCase();
+        return text.includes(term);
+      });
+      renderRows(filtered);
+      renderDevicesByUser(filtered);
+    }
+
+    async function loadUsers() {
+      try {
+        const res = await fetch(`${API_BASE}/api/admin/users`, {
+          headers: { "X-Session-Token": token }
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px;">${data.detail || "Could not load users."}</td></tr>`;
+          return;
+        }
+        allUsers = data.users || [];
+        updateStats(allUsers);
+        applyFilter();
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px;">Backend server is not running on port 8000.</td></tr>`;
+      }
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener("input", applyFilter);
+    }
+
+    loadUsers();
   }
 
   /* ------------------------------------------------------------------------

@@ -124,10 +124,20 @@
 
     <!-- User Management Table -->
     <section class="card section-gap">
-      <div class="card-header">
+      <div class="card-header" style="gap:12px;flex-wrap:wrap;">
         <div>
           <h2 class="card-title">User Management</h2>
-          <p class="card-caption">Registered accounts across Batticaloa district</p>
+          <p class="card-caption">Live registered accounts from the database</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex:1;justify-content:flex-end;min-width:220px;">
+          <input
+            type="search"
+            id="adminSearchInput"
+            class="input"
+            placeholder="Search name, email, phone, suburb..."
+            aria-label="Search registered users"
+            style="max-width:300px;width:100%;"
+          />
         </div>
       </div>
 
@@ -138,7 +148,7 @@
               <th>Name</th>
               <th>Email</th>
               <th>Phone</th>
-              <th>District</th>
+              <th>Location</th>
               <th>Devices</th>
               <th>Role</th>
               <th>Actions</th>
@@ -147,6 +157,17 @@
           <tbody id="adminUsersBody"></tbody>
         </table>
       </div>
+    </section>
+
+    <!-- Devices grouped under each user name -->
+    <section class="card section-gap">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Devices by User</h2>
+          <p class="card-caption">All ESP32 devices added under each registered account</p>
+        </div>
+      </div>
+      <div id="adminDevicesByUser" style="display:grid;gap:14px;"></div>
     </section>
 
     <footer class="page-footer">
