@@ -1020,15 +1020,35 @@
     const form = document.getElementById("settingsForm");
     if (!form) return;
 
-    const saved = JSON.parse(localStorage.getItem("fyrax-settings") || "{}");
-    if (saved.threshold) document.getElementById("thresholdSelect").value = saved.threshold;
-    if (typeof saved.emailOn === "boolean") document.getElementById("toggleEmail").checked = saved.emailOn;
-    if (typeof saved.telegramOn === "boolean") document.getElementById("toggleTelegram").checked = saved.telegramOn;
-    if (typeof saved.cooldownOn === "boolean") document.getElementById("toggleCooldown").checked = saved.cooldownOn;
-    if (saved.alertEmail) document.getElementById("alertEmail").value = saved.alertEmail;
-    if (saved.telegramId) document.getElementById("telegramChatId").value = saved.telegramId;
+    const token = localStorage.getItem("fyrax-token") || "";
+    let extraRecipients = [];
 
-    let extraRecipients = Array.isArray(saved.extraRecipients) ? saved.extraRecipients : [];
+    // Fill form inputs from a settings object
+    function applySettings(cfg) {
+      if (cfg.threshold) document.getElementById("thresholdSelect").value = cfg.threshold;
+      if (typeof cfg.email_on === "boolean") document.getElementById("toggleEmail").checked = cfg.email_on;
+      if (typeof cfg.telegram_on === "boolean") document.getElementById("toggleTelegram").checked = cfg.telegram_on;
+      if (typeof cfg.cooldown_on === "boolean") document.getElementById("toggleCooldown").checked = cfg.cooldown_on;
+      if (typeof cfg.alert_email === "string") document.getElementById("alertEmail").value = cfg.alert_email;
+      if (typeof cfg.telegram_chat_id === "string") document.getElementById("telegramChatId").value = cfg.telegram_chat_id;
+      extraRecipients = Array.isArray(cfg.extra_recipients) ? cfg.extra_recipients : [];
+      renderExtraRecipients();
+    }
+
+    // Load saved alert settings from the backend database
+    async function loadSettings() {
+      if (!token) return;
+      try {
+        const res = await fetch(`${API_BASE}/api/settings`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        applySettings(data);
+      } catch (err) {
+        showToast("Backend server is not running on port 8000.");
+      }
+    }
     let selectedType = "email";
 
     const listEl = document.getElementById("extraRecipientsList");
@@ -1126,21 +1146,42 @@
       });
     }
 
-    renderExtraRecipients();
+    loadSettings();
 
-    form.addEventListener("submit", (e) => {
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (!token) {
+        showToast("Please sign in to save settings.");
+        return;
+      }
       const payload = {
         threshold: document.getElementById("thresholdSelect").value,
-        emailOn: document.getElementById("toggleEmail").checked,
-        telegramOn: document.getElementById("toggleTelegram").checked,
-        cooldownOn: document.getElementById("toggleCooldown").checked,
-        alertEmail: document.getElementById("alertEmail").value.trim(),
-        telegramId: document.getElementById("telegramChatId").value.trim(),
-        extraRecipients
+        email_on: document.getElementById("toggleEmail").checked,
+        telegram_on: document.getElementById("toggleTelegram").checked,
+        cooldown_on: document.getElementById("toggleCooldown").checked,
+        alert_email: document.getElementById("alertEmail").value.trim(),
+        telegram_chat_id: document.getElementById("telegramChatId").value.trim(),
+        extra_recipients: extraRecipients
       };
-      localStorage.setItem("fyrax-settings", JSON.stringify(payload));
-      showToast("Alert settings saved successfully");
+      try {
+        const res = await fetch(`${API_BASE}/api/settings`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data.detail || "Could not save settings.");
+          return;
+        }
+        applySettings(data.settings || payload);
+        showToast("Alert settings saved to database");
+      } catch (err) {
+        showToast("Backend server is not running on port 8000.");
+      }
     });
   }
 
