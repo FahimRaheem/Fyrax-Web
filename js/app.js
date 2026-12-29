@@ -378,22 +378,124 @@
      ------------------------------------------------------------------------ */
   let simIndex = 0;
 
-  function renderDashboard(state, device) {
+  function formatTimestamp(isoStr) {
+    if (!isoStr) return "—";
+    const dt = new Date(isoStr.endsWith("Z") ? isoStr : `${isoStr}Z`);
+    if (Number.isNaN(dt.getTime())) return isoStr;
+    return dt.toLocaleString([], {
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+  }
+
+  function parseChannels(channelStr) {
+    const c = (channelStr || "").toLowerCase();
+    if (c === "both") return ["Email", "Telegram"];
+    if (c === "telegram") return ["Telegram"];
+    return ["Email"];
+  }
+
+  // Convert live database readings for a device into dashboard state
+  function buildStateFromLive(device, devReadings, alertsTodayCount) {
+    if (!devReadings.length) {
+      return {
+        risk: "Low",
+        score: 0,
+        reason: "Waiting for the first sensor reading from this ESP32 device.",
+        alertsToday: alertsTodayCount,
+        temp: { value: "—", unit: "°C", status: "Waiting", level: "low", spark: [0, 0, 0, 0] },
+        humidity: { value: "—", unit: "%", status: "Waiting", level: "low", spark: [0, 0, 0, 0] },
+        smoke: { value: "—", unit: "ppm", status: "Waiting", level: "low", spark: [0, 0, 0, 0] },
+        flame: { value: "None", unit: "", status: "Clear", level: "low", spark: [0, 0, 0, 0] },
+        chartTemp: [25, 25, 25, 25, 25, 25],
+        chartSmoke: [10, 10, 10, 10, 10, 10]
+      };
+    }
+
+    const latest = devReadings[0];
+    const chronological = devReadings.slice(0, 12).reverse();
+    const tempSeries = chronological.map((r) => Number(r.temperature ?? 0));
+    const humSeries = chronological.map((r) => Number(r.humidity ?? 0));
+    const smokeSeries = chronological.map((r) => Number(r.smoke_ppm ?? 0));
+    const flameSeries = chronological.map((r) => (r.flame_detected ? 100 : 10));
+
+    const tVal = Number(latest.temperature ?? 0);
+    const hVal = Number(latest.humidity ?? 0);
+    const sVal = Number(latest.smoke_ppm ?? 0);
+    const flameOn = Boolean(latest.flame_detected);
+    const risk = latest.risk_level || "Low";
+    const score = Number(latest.risk_score ?? 15);
+
+    const reasons = [];
+    if (flameOn) reasons.push("Flame detected");
+    if (sVal >= 300) reasons.push(`High smoke (${sVal} ppm)`);
+    else if (sVal >= 150) reasons.push(`Elevated smoke (${sVal} ppm)`);
+    if (tVal >= 50) reasons.push(`High temperature (${tVal}°C)`);
+    else if (tVal >= 38) reasons.push(`Rising temperature (${tVal}°C)`);
+
+    const reasonText = reasons.length
+      ? `${reasons.join(", ")} logged at ${formatTimestamp(latest.recorded_at)}.`
+      : `Temperature (${tVal}°C), humidity (${hVal}%) and smoke (${sVal} ppm) are within normal limits.`;
+
+    return {
+      risk,
+      score,
+      reason: reasonText,
+      alertsToday: alertsTodayCount,
+      temp: {
+        value: tVal.toFixed(1),
+        unit: "°C",
+        status: tVal >= 50 ? "High" : tVal >= 38 ? "Warm" : "Normal",
+        level: tVal >= 50 ? "high" : tVal >= 38 ? "medium" : "low",
+        spark: tempSeries.length > 1 ? tempSeries : [tVal, tVal]
+      },
+      humidity: {
+        value: Math.round(hVal),
+        unit: "%",
+        status: "Normal",
+        level: "low",
+        spark: humSeries.length > 1 ? humSeries : [hVal, hVal]
+      },
+      smoke: {
+        value: Math.round(sVal),
+        unit: "ppm",
+        status: sVal >= 300 ? "Danger" : sVal >= 150 ? "Elevated" : "Clear",
+        level: sVal >= 300 ? "high" : sVal >= 150 ? "medium" : "low",
+        spark: smokeSeries.length > 1 ? smokeSeries : [sVal, sVal]
+      },
+      flame: {
+        value: flameOn ? "Detected" : "None",
+        unit: "",
+        status: flameOn ? "Active" : "Clear",
+        level: flameOn ? "high" : "low",
+        spark: flameSeries.length > 1 ? flameSeries : [flameOn ? 100 : 10, flameOn ? 100 : 10]
+      },
+      chartTemp: tempSeries.length >= 2 ? tempSeries : [tVal, tVal],
+      chartSmoke: smokeSeries.length >= 2 ? smokeSeries : [sVal, sVal]
+    };
+  }
+
+  function renderDashboard(state, device, allDevices, liveAlerts) {
+    const devicesList = Array.isArray(allDevices) ? allDevices : [];
+    const alertsList = Array.isArray(liveAlerts) ? liveAlerts : [];
+
     const devStatusChip = document.getElementById("deviceStatusChip");
     if (devStatusChip) {
       devStatusChip.className = "status-chip" + (device.online ? "" : " offline");
-      devStatusChip.innerHTML = `<span class="status-dot"></span> ${device.online ? "Online" : "Offline"} · ${device.lastSeen}`;
+      devStatusChip.innerHTML = `<span class="status-dot"></span> ${device.online ? "Online" : "Waiting"} · ${device.lastSeen}`;
     }
 
     // KPI Row
-    const onlineCount = DEVICES.filter((d) => d.online).length;
+    const onlineCount = devicesList.filter((d) => d.online).length;
     const kpiOnline = document.getElementById("kpiDevicesOnline");
     const kpiAlerts = document.getElementById("kpiAlertsToday");
     const kpiRisk = document.getElementById("kpiCurrentRisk");
     const kpiUptime = document.getElementById("kpiUptime");
     const kpiRiskIcon = document.getElementById("kpiRiskIcon");
 
-    if (kpiOnline) kpiOnline.textContent = `${onlineCount}/${DEVICES.length}`;
+    if (kpiOnline) kpiOnline.textContent = `${onlineCount}/${devicesList.length}`;
     if (kpiAlerts) kpiAlerts.textContent = state.alertsToday;
     if (kpiRisk) {
       kpiRisk.textContent = state.risk;
@@ -451,31 +553,31 @@
     // 24-hour chart
     render24hChart(state);
 
-    // Recent alerts list (bottom left — only signed-in user's devices)
+    // Recent alerts list from FastAPI database
     const recentAlertsEl = document.getElementById("recentAlertsList");
     if (recentAlertsEl) {
-      const items = getUserAlerts().slice(0, 3);
+      const items = alertsList.slice(0, 3);
       recentAlertsEl.innerHTML = items.length
         ? items.map((a) => `
         <div class="list-item">
           <div>
-            <div class="list-item-title">${a.device}</div>
+            <div class="list-item-title">${a.device_name}</div>
             <div class="list-item-sub">${a.reason}</div>
             <div class="list-item-meta">
-              ${riskPillHTML(a.risk)}
-              ${channelTagsHTML(a.channels)}
-              <span class="mono" style="font-size:0.74rem;color:var(--text-muted);">${a.time}</span>
+              ${riskPillHTML(a.risk_level)}
+              ${channelTagsHTML(parseChannels(a.channel))}
+              <span class="mono" style="font-size:0.74rem;color:var(--text-muted);">${formatTimestamp(a.created_at)}</span>
             </div>
           </div>
         </div>
       `).join("")
-        : `<div class="list-item"><div class="list-item-sub">No alerts recorded for your connected devices yet.</div></div>`;
+        : `<div class="list-item"><div class="list-item-sub">No alerts recorded in the database yet.</div></div>`;
     }
 
-    // Device status list (bottom right — only signed-in user's devices)
+    // Device status list from FastAPI database
     const deviceStatusEl = document.getElementById("deviceStatusList");
     if (deviceStatusEl) {
-      deviceStatusEl.innerHTML = getUserDevices().map((d) => {
+      deviceStatusEl.innerHTML = devicesList.map((d) => {
         const displayRisk = d.id === device.id ? state.risk : d.risk;
         return `
           <div class="list-item" style="align-items:center;">
@@ -486,7 +588,7 @@
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
               ${riskPillHTML(displayRisk)}
               <span class="status-chip ${d.online ? "" : "offline"}" style="padding:4px 9px;font-size:0.74rem;">
-                <span class="status-dot"></span> ${d.online ? "Online" : "Offline"}
+                <span class="status-dot"></span> ${d.online ? "Online" : "Waiting"}
               </span>
             </div>
           </div>`;
@@ -499,87 +601,162 @@
     const simBtn = document.getElementById("simulateBtn");
     if (!select) return;
 
-    const userDevices = getUserDevices();
-    if (userDevices.length === 0) {
-      select.innerHTML = `<option value="">No connected devices</option>`;
-      const alertsEl = document.getElementById("recentAlertsList");
-      if (alertsEl) alertsEl.innerHTML = `<div class="list-item"><div class="list-item-sub">No alerts for your connected devices yet.</div></div>`;
-      const devListEl = document.getElementById("deviceStatusList");
-      if (devListEl) devListEl.innerHTML = `<div class="list-item"><div class="list-item-sub">No ESP32 devices linked to your account yet.</div></div>`;
-      return;
-    }
+    const token = localStorage.getItem("fyrax-token") || "";
+    const headers = { "X-Session-Token": token };
 
-    // Populate device selector with ONLY this user's devices
-    select.innerHTML = userDevices.map((d) =>
-      `<option value="${d.id}">${d.name} (${d.code})</option>`
-    ).join("");
+    async function loadDashboard() {
+      try {
+        const [devRes, readRes, alertRes] = await Promise.all([
+          fetch(`${API_BASE}/api/devices`, { headers }),
+          fetch(`${API_BASE}/api/readings?limit=100`, { headers }),
+          fetch(`${API_BASE}/api/alerts?limit=50`, { headers })
+        ]);
 
-    const savedDev = localStorage.getItem("fyrax-device");
-    if (savedDev && userDevices.some((d) => d.id === savedDev)) {
-      select.value = savedDev;
-    }
+        const devData = await devRes.json();
+        const readData = await readRes.json();
+        const alertData = await alertRes.json();
 
-    const currentDevice = () => userDevices.find((d) => d.id === select.value) || userDevices[0];
+        const rawDevices = devData.devices || [];
+        const liveReadings = readData.readings || [];
+        const liveAlerts = alertData.alerts || [];
 
-    renderDashboard(SIM_STATES[simIndex], currentDevice());
+        if (rawDevices.length === 0) {
+          select.innerHTML = `<option value="">No connected devices</option>`;
+          const kpiOnline = document.getElementById("kpiDevicesOnline");
+          if (kpiOnline) kpiOnline.textContent = "0/0";
+          const kpiAlerts = document.getElementById("kpiAlertsToday");
+          if (kpiAlerts) kpiAlerts.textContent = "0";
+          const alertsEl = document.getElementById("recentAlertsList");
+          if (alertsEl) alertsEl.innerHTML = `<div class="list-item"><div class="list-item-sub">No alerts recorded yet.</div></div>`;
+          const devListEl = document.getElementById("deviceStatusList");
+          if (devListEl) devListEl.innerHTML = `<div class="list-item"><div class="list-item-sub">No ESP32 devices linked yet. Add one in Device &amp; location.</div></div>`;
+          return;
+        }
 
-    select.addEventListener("change", () => {
-      localStorage.setItem("fyrax-device", select.value);
-      renderDashboard(SIM_STATES[simIndex], currentDevice());
-      showToast(`Switched to ${currentDevice().name}`);
-    });
+        // Map backend devices with latest reading status
+        const mappedDevices = rawDevices.map((d) => {
+          const devReads = liveReadings.filter((r) => r.device_id === d.id);
+          const latest = devReads[0];
+          return {
+            id: String(d.id),
+            numId: d.id,
+            name: d.device_name,
+            code: d.device_code,
+            address: `${d.street_address}, ${d.suburb}, ${d.state} ${d.postcode}`,
+            online: devReads.length > 0,
+            lastSeen: latest ? formatTimestamp(latest.recorded_at) : "No readings yet",
+            risk: latest ? latest.risk_level : "Low",
+            uptime: devReads.length > 0 ? "99.9%" : "—"
+          };
+        });
 
-    if (simBtn) {
-      simBtn.addEventListener("click", () => {
-        // Cycle: Low -> High -> Medium -> Low
-        simIndex = (simIndex + 1) % SIM_STATES.length;
-        const st = SIM_STATES[simIndex];
-        const dev = currentDevice();
-        if (st.risk === "High") {
-          ALERTS_LIST.unshift({
-            device: dev.name,
-            location: dev.address,
-            reason: `Simulated spike: ${st.smoke.value} ppm smoke, ${st.temp.value}°C, flame detected.`,
-            time: "Just now",
-            risk: "High",
-            channels: ["Email", "Telegram"]
+        select.innerHTML = mappedDevices.map((d) =>
+          `<option value="${d.id}">${d.name} (${d.code})</option>`
+        ).join("");
+
+        const savedDev = localStorage.getItem("fyrax-device");
+        if (savedDev && mappedDevices.some((d) => d.id === savedDev)) {
+          select.value = savedDev;
+        }
+
+        const todayStart = new Date();
+        todayStart.setHours(0, 0, 0, 0);
+        const alertsTodayCount = liveAlerts.filter((a) => {
+          const dt = new Date(a.created_at.endsWith("Z") ? a.created_at : `${a.created_at}Z`);
+          return dt >= todayStart;
+        }).length;
+
+        const currentDevice = () => mappedDevices.find((d) => d.id === select.value) || mappedDevices[0];
+
+        const drawCurrent = () => {
+          const dev = currentDevice();
+          const devReads = liveReadings.filter((r) => r.device_id === dev.numId);
+          const state = buildStateFromLive(dev, devReads, alertsTodayCount);
+          renderDashboard(state, dev, mappedDevices, liveAlerts);
+        };
+
+        drawCurrent();
+
+        select.addEventListener("change", () => {
+          localStorage.setItem("fyrax-device", select.value);
+          drawCurrent();
+          showToast(`Switched to ${currentDevice().name}`);
+        });
+
+        if (simBtn) {
+          simBtn.addEventListener("click", () => {
+            simIndex = (simIndex + 1) % SIM_STATES.length;
+            const st = SIM_STATES[simIndex];
+            const dev = currentDevice();
+            renderDashboard({ ...st, alertsToday: alertsTodayCount }, dev, mappedDevices, liveAlerts);
+            showToast(`Simulated ${st.risk} risk reading on ${dev.name}`);
           });
         }
-        renderDashboard(st, dev);
-        showToast(`Simulated ${st.risk} risk reading on ${dev.name}`);
-      });
+      } catch (err) {
+        showToast("Backend server is not running on port 8000.");
+      }
     }
+
+    loadDashboard();
   }
 
   /* ------------------------------------------------------------------------
-     7. Readings Page Controller (Filtered to signed-in user's devices only)
+     7. Readings Page Controller (Live FastAPI sensor_readings table)
      ------------------------------------------------------------------------ */
   function initReadings() {
     const tbody = document.getElementById("readingsBody");
     const filterGroup = document.getElementById("readingsFilter");
     if (!tbody || !filterGroup) return;
 
+    const token = localStorage.getItem("fyrax-token") || "";
+    let liveRows = [];
+
     function draw(range) {
-      const allowedNames = getUserDeviceNames();
-      const rows = (READINGS_DATA[range] || READINGS_DATA.today).filter((r) => allowedNames.has(r.device));
-      if (rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:26px;">No readings recorded for your connected devices in this period.</td></tr>`;
+      const now = Date.now();
+      const maxAgeMs =
+        range === "today" ? 24 * 60 * 60 * 1000
+        : range === "week" ? 7 * 24 * 60 * 60 * 1000
+        : 30 * 24 * 60 * 60 * 1000;
+
+      const filtered = liveRows.filter((r) => {
+        const dt = new Date(r.recorded_at.endsWith("Z") ? r.recorded_at : `${r.recorded_at}Z`);
+        return !Number.isNaN(dt.getTime()) && (now - dt.getTime()) <= maxAgeMs;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:26px;">No readings recorded in this period.</td></tr>`;
         return;
       }
-      tbody.innerHTML = rows.map((r) => `
+
+      tbody.innerHTML = filtered.map((r) => `
         <tr>
-          <td class="mono">${r.time}</td>
-          <td style="font-weight:600;">${r.device}</td>
-          <td class="mono">${r.temp}</td>
-          <td class="mono">${r.hum}</td>
-          <td class="mono">${r.smoke}</td>
-          <td>${r.flame === "Detected" ? `<span class="risk-pill risk-high">Detected</span>` : `<span style="color:var(--text-muted);">None</span>`}</td>
-          <td>${riskPillHTML(r.risk)}</td>
+          <td class="mono">${formatTimestamp(r.recorded_at)}</td>
+          <td style="font-weight:600;">${r.device_name} <span class="mono" style="font-size:0.76rem;color:var(--text-muted);">(${r.device_code})</span></td>
+          <td class="mono">${Number(r.temperature ?? 0).toFixed(1)}°C</td>
+          <td class="mono">${Math.round(Number(r.humidity ?? 0))}%</td>
+          <td class="mono">${Math.round(Number(r.smoke_ppm ?? 0))} ppm</td>
+          <td>${r.flame_detected ? `<span class="risk-pill risk-high">Detected</span>` : `<span style="color:var(--text-muted);">None</span>`}</td>
+          <td>${riskPillHTML(r.risk_level)}</td>
         </tr>
       `).join("");
     }
 
-    draw("today");
+    async function loadReadings() {
+      try {
+        const res = await fetch(`${API_BASE}/api/readings?limit=200`, {
+          headers: { "X-Session-Token": token }
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:26px;">${data.detail || "Could not load readings."}</td></tr>`;
+          return;
+        }
+        liveRows = data.readings || [];
+        draw("today");
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:26px;">Backend server is not running on port 8000.</td></tr>`;
+      }
+    }
 
     filterGroup.querySelectorAll("button").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -588,37 +765,58 @@
         draw(btn.dataset.range);
       });
     });
+
+    loadReadings();
   }
 
   /* ------------------------------------------------------------------------
-     8. Alerts Page Controller (Filtered to signed-in user's devices only)
+     8. Alerts Page Controller (Live FastAPI alerts table)
      ------------------------------------------------------------------------ */
   function initAlerts() {
     const container = document.getElementById("alertsFullList");
     if (!container) return;
 
-    const userAlerts = getUserAlerts();
-    if (userAlerts.length === 0) {
-      container.innerHTML = `<div class="list-item" style="padding:22px;text-align:center;justify-content:center;color:var(--text-muted);">No alerts recorded for your connected devices yet.</div>`;
-      return;
+    const token = localStorage.getItem("fyrax-token") || "";
+
+    async function loadAlerts() {
+      try {
+        const res = await fetch(`${API_BASE}/api/alerts?limit=100`, {
+          headers: { "X-Session-Token": token }
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          container.innerHTML = `<div class="list-item" style="padding:22px;text-align:center;justify-content:center;color:var(--text-muted);">${data.detail || "Could not load alerts."}</div>`;
+          return;
+        }
+        const liveAlerts = data.alerts || [];
+        if (liveAlerts.length === 0) {
+          container.innerHTML = `<div class="list-item" style="padding:22px;text-align:center;justify-content:center;color:var(--text-muted);">No alerts recorded in the database yet.</div>`;
+          return;
+        }
+
+        container.innerHTML = liveAlerts.map((a) => `
+          <div class="list-item" style="padding:18px;">
+            <div style="flex:1;">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px;">
+                <span class="list-item-title" style="font-size:1rem;">${a.device_name}</span>
+                <span class="mono" style="font-size:0.78rem;color:var(--text-muted);">${a.device_code}</span>
+                ${riskPillHTML(a.risk_level)}
+              </div>
+              <div class="list-item-sub" style="font-size:0.89rem;">${a.reason}</div>
+              <div class="list-item-meta" style="margin-top:10px;">
+                ${channelTagsHTML(parseChannels(a.channel))}
+                <span class="tag neutral">${a.location}</span>
+              </div>
+            </div>
+            <div class="mono" style="font-size:0.8rem;color:var(--text-muted);white-space:nowrap;">${formatTimestamp(a.created_at)}</div>
+          </div>
+        `).join("");
+      } catch (err) {
+        container.innerHTML = `<div class="list-item" style="padding:22px;text-align:center;justify-content:center;color:var(--text-muted);">Backend server is not running on port 8000.</div>`;
+      }
     }
 
-    container.innerHTML = userAlerts.map((a) => `
-      <div class="list-item" style="padding:18px;">
-        <div style="flex:1;">
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px;">
-            <span class="list-item-title" style="font-size:1rem;">${a.device}</span>
-            ${riskPillHTML(a.risk)}
-          </div>
-          <div class="list-item-sub" style="font-size:0.89rem;">${a.reason}</div>
-          <div class="list-item-meta" style="margin-top:10px;">
-            ${channelTagsHTML(a.channels)}
-            <span class="tag neutral">${a.location}</span>
-          </div>
-        </div>
-        <div class="mono" style="font-size:0.8rem;color:var(--text-muted);white-space:nowrap;">${a.time}</div>
-      </div>
-    `).join("");
+    loadAlerts();
   }
 
   /* ------------------------------------------------------------------------
