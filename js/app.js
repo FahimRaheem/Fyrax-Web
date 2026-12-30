@@ -1271,6 +1271,41 @@
         }
       });
     }
+
+    // Send test email button using Gmail SMTP backend endpoint
+    const testEmailBtn = document.getElementById("testEmailBtn");
+    const emailHintEl = document.getElementById("emailTestHint");
+    if (testEmailBtn) {
+      testEmailBtn.addEventListener("click", async () => {
+        if (!token) {
+          showToast("Please sign in first.");
+          return;
+        }
+        testEmailBtn.disabled = true;
+        const originalLabel = testEmailBtn.textContent;
+        testEmailBtn.textContent = "Sending...";
+        try {
+          const res = await fetch(`${API_BASE}/api/settings/test-email`, {
+            method: "POST",
+            headers: { "X-Session-Token": token }
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            const errMsg = data.detail || "Could not send test email.";
+            if (emailHintEl) emailHintEl.textContent = errMsg;
+            showToast(errMsg);
+            return;
+          }
+          if (emailHintEl) emailHintEl.textContent = data.message || "Verification email sent.";
+          showToast(data.message || "Test email sent!");
+        } catch (err) {
+          showToast("Backend server is not running on port 8000.");
+        } finally {
+          testEmailBtn.disabled = false;
+          testEmailBtn.textContent = originalLabel;
+        }
+      });
+    }
   }
 
   /* ------------------------------------------------------------------------

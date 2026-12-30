@@ -134,6 +134,12 @@
           <div class="form-group">
             <label for="alertEmail">Alert email address</label>
             <input class="input" id="alertEmail" type="email" placeholder="owner@example.com" required />
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+              <button type="button" id="testEmailBtn" class="btn btn-secondary btn-sm">Send test email</button>
+            </div>
+            <div id="emailTestHint" style="margin-top:6px;font-size:0.78rem;color:var(--text-muted);">
+              Save an alert email address first, then click Send test email to verify Gmail SMTP.
+            </div>
           </div>
 
           <div class="form-group">
