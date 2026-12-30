@@ -3,8 +3,15 @@
 (function () {
   "use strict";
 
-  // Backend API base URL (set local FastAPI server URL inside the quotes)
-  const API_BASE = "http://127.0.0.1:8000";
+  // Use local backend on PC and saved HTTPS backend URL when hosted
+  const CLOUD_API_BASE = "https://fyrax-backend-production.up.railway.app";
+  const isLocalHost =
+    location.hostname === "127.0.0.1" ||
+    location.hostname === "localhost" ||
+    location.protocol === "file:";
+  const API_BASE = isLocalHost
+    ? "http://127.0.0.1:8000"
+    : (localStorage.getItem("fyrax-api-base") || CLOUD_API_BASE);
 
   /* ------------------------------------------------------------------------
      1. Theme Management (Default: System, Saved in localStorage)
