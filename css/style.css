@@ -357,9 +357,11 @@ body.auth-body::before {
 }
 
 .nav-link svg {
-  width: 16px;
-  height: 16px;
-  opacity: 0.82;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  opacity: 0.9;
+  transition: transform 0.18s ease, opacity 0.18s ease;
 }
 
 .nav-link:hover {
@@ -368,9 +370,18 @@ body.auth-body::before {
   text-decoration: none;
 }
 
+.nav-link:hover svg {
+  transform: translateY(-1px) scale(1.06);
+  opacity: 1;
+}
+
 .nav-link.active {
   background: var(--indigo-soft);
   color: var(--indigo);
+}
+
+.nav-link.active svg {
+  opacity: 1;
 }
 
 .nav-link.admin-link {
