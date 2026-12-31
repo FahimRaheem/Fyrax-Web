@@ -1730,10 +1730,14 @@
       });
     }
 
-    // Hide Welcome Fyrax launch splash after a brief loading animation
+    // Show Welcome Fyrax launch splash only on mobile or installed PWA
     const splash = document.getElementById("fyraxSplash");
     if (splash) {
-      if (sessionStorage.getItem("fyrax-splash-shown") === "1") {
+      const isMobileOrPwa =
+        window.matchMedia("(max-width: 880px)").matches ||
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+      if (!isMobileOrPwa || sessionStorage.getItem("fyrax-splash-shown") === "1") {
         splash.classList.add("hidden");
       } else {
         sessionStorage.setItem("fyrax-splash-shown", "1");

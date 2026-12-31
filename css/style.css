@@ -2579,12 +2579,12 @@ html[data-theme="dark"] {
   display: none;
 }
 
-/* App launch splash screen with Welcome Fyrax text and spinner */
+/* Mobile & installed PWA launch splash screen (Welcome Fyrax + spinner) */
 .fyrax-splash {
+  display: none;
   position: fixed;
   inset: 0;
   z-index: 9999;
-  display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -2594,17 +2594,16 @@ html[data-theme="dark"] {
   transition: opacity 0.45s ease, visibility 0.45s ease;
 }
 
+@media (max-width: 880px), (display-mode: standalone) {
+  .fyrax-splash {
+    display: flex;
+  }
+}
+
 .fyrax-splash.hidden {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-}
-
-.fyrax-splash-logo {
-  width: 72px;
-  height: 72px;
-  border-radius: 18px;
-  box-shadow: 0 14px 36px rgba(14, 165, 233, 0.35);
 }
 
 .fyrax-splash-title {
