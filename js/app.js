@@ -596,6 +596,71 @@
       `).join("");
     }
 
+    function updateLiveSensorsPanel(rows) {
+      if (!rows || rows.length === 0) return;
+      const latest = rows[0];
+      const temp = Number(latest.temperature ?? 0);
+      const hum = Number(latest.humidity ?? 0);
+      const smoke = Number(latest.smoke_ppm ?? 0);
+      const flame = Boolean(latest.flame_detected);
+      const risk = latest.risk_level || "Low";
+      const score = Number(latest.risk_score ?? (risk === "High" ? 85 : risk === "Medium" ? 55 : 18));
+      const color = risk === "High" ? "var(--risk-high)" : risk === "Medium" ? "var(--risk-med)" : "var(--risk-low)";
+
+      const arcLen = 251.33;
+      const gaugeFill = document.getElementById("gaugeFill");
+      const gaugeScore = document.getElementById("gaugeScore");
+      const gaugeLabel = document.getElementById("gaugeLabel");
+      const gaugeReason = document.getElementById("gaugeReason");
+      if (gaugeFill) {
+        gaugeFill.style.stroke = color;
+        gaugeFill.style.strokeDasharray = arcLen;
+        gaugeFill.style.strokeDashoffset = (arcLen * (1 - Math.max(0, Math.min(100, score)) / 100)).toFixed(2);
+      }
+      if (gaugeScore) {
+        gaugeScore.textContent = `${Math.round(score)}%`;
+        gaugeScore.style.color = color;
+      }
+      if (gaugeLabel) {
+        gaugeLabel.textContent = `${risk} Risk`;
+        gaugeLabel.style.color = color;
+      }
+      if (gaugeReason) {
+        const msg = flame
+          ? `Flame detected with ${Math.round(smoke)} ppm smoke and ${temp.toFixed(1)}°C heat.`
+          : risk === "High"
+            ? `High smoke (${Math.round(smoke)} ppm) and elevated temperature (${temp.toFixed(1)}°C).`
+            : risk === "Medium"
+              ? `Elevated sensor reading detected (${Math.round(smoke)} ppm smoke, ${temp.toFixed(1)}°C).`
+              : "Temperature, humidity and smoke are within normal room limits. No flame detected.";
+        gaugeReason.innerHTML = `<strong>Why:</strong> ${msg}`;
+      }
+
+      const recent = rows.slice(0, 7).reverse();
+      const colorFor = (lvl) => lvl === "high" ? "#EB3B33" : lvl === "medium" ? "#F39A0B" : "#17B26A";
+      const setCard = (key, val, unit, status, level, spark) => {
+        const valEl = document.getElementById(`sensor-${key}-val`);
+        const pillEl = document.getElementById(`sensor-${key}-pill`);
+        const sparkEl = document.getElementById(`sensor-${key}-spark`);
+        if (valEl) valEl.innerHTML = `${val}<span class="sensor-unit">${unit}</span>`;
+        if (pillEl) {
+          pillEl.className = `risk-pill risk-${level}`;
+          pillEl.textContent = status;
+        }
+        if (sparkEl && spark.length > 1) sparkEl.innerHTML = sparklineSVG(spark, colorFor(level));
+      };
+
+      const tLvl = temp >= 50 ? "high" : temp >= 38 ? "medium" : "low";
+      const hLvl = hum <= 35 ? "high" : hum <= 45 ? "medium" : "low";
+      const sLvl = smoke >= 400 ? "high" : smoke >= 200 ? "medium" : "low";
+      const fLvl = flame ? "high" : "low";
+
+      setCard("temp", temp.toFixed(1), "°C", tLvl === "high" ? "Critical" : tLvl === "medium" ? "Elevated" : "Normal", tLvl, recent.map((r) => Number(r.temperature ?? 0)));
+      setCard("hum", Math.round(hum), "%", hLvl === "high" ? "Dropping" : hLvl === "medium" ? "Watch" : "Normal", hLvl, recent.map((r) => Number(r.humidity ?? 0)));
+      setCard("smoke", Math.round(smoke), "ppm", sLvl === "high" ? "Critical" : sLvl === "medium" ? "Elevated" : "Clear", sLvl, recent.map((r) => Number(r.smoke_ppm ?? 0)));
+      setCard("flame", flame ? "Detected" : "None", "", flame ? "Active IR" : "Safe", fLvl, recent.map((r) => r.flame_detected ? 1 : 0));
+    }
+
     async function loadReadings() {
       try {
         const res = await fetch(`${API_BASE}/api/readings?limit=200`, {
@@ -607,6 +672,7 @@
           return;
         }
         liveRows = data.readings || [];
+        updateLiveSensorsPanel(liveRows);
         draw("today");
       } catch (err) {
         tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:26px;">Backend server is not running on port 8000.</td></tr>`;

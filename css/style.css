@@ -3033,9 +3033,10 @@ html[data-theme="dark"] {
   flex-direction: column;
   padding: 26px 24px 24px;
   border-radius: 18px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+  background: linear-gradient(135deg, #0B1B4F 0%, #1D4ED8 58%, #0284C7 100%);
+  border: 1px solid rgba(125, 211, 252, 0.32);
+  box-shadow: 0 14px 32px rgba(11, 27, 79, 0.22);
+  color: #FFFFFF;
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
 
@@ -3046,14 +3047,14 @@ html[data-theme="dark"] {
   left: 0;
   width: 0;
   height: 3px;
-  background: linear-gradient(90deg, #1D4ED8, #38BDF8);
+  background: linear-gradient(90deg, #BAE6FD, #38BDF8);
   transition: width 0.22s ease;
 }
 
 .fyrax-step-card:hover {
   transform: translateY(-3px);
-  border-color: rgba(37, 99, 235, 0.35);
-  box-shadow: 0 16px 34px rgba(37, 99, 235, 0.10);
+  border-color: rgba(186, 230, 253, 0.60);
+  box-shadow: 0 18px 38px rgba(14, 165, 233, 0.28);
 }
 
 .fyrax-step-card:hover::before {
@@ -3074,13 +3075,15 @@ html[data-theme="dark"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #EFF6FF;
-  color: #2563EB;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #FFFFFF;
 }
 
 .fyrax-step-icon.accent {
-  background: #DBEAFE;
-  color: #1D4ED8;
+  background: rgba(56, 189, 248, 0.26);
+  border-color: rgba(186, 230, 253, 0.36);
+  color: #FFFFFF;
 }
 
 .fyrax-step-icon svg {
@@ -3093,7 +3096,7 @@ html[data-theme="dark"] {
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.04em;
-  color: rgba(15, 23, 42, 0.08);
+  color: rgba(255, 255, 255, 0.18);
   user-select: none;
 }
 
@@ -3102,7 +3105,7 @@ html[data-theme="dark"] {
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #2563EB;
+  color: #BAE6FD;
   margin-bottom: 8px;
 }
 
@@ -3112,21 +3115,21 @@ html[data-theme="dark"] {
   font-weight: 800;
   line-height: 1.28;
   letter-spacing: -0.015em;
-  color: #0F249E;
+  color: #FFFFFF;
 }
 
 .fyrax-step-desc {
   margin: 0 0 18px;
   font-size: 0.9rem;
   line-height: 1.55;
-  color: var(--text-secondary);
+  color: rgba(240, 249, 255, 0.88);
 }
 
 .fyrax-step-list {
   list-style: none;
   margin: auto 0 0;
   padding: 16px 0 0;
-  border-top: 1px dashed var(--border-strong);
+  border-top: 1px dashed rgba(186, 230, 253, 0.34);
   display: grid;
   gap: 8px;
 }
@@ -3136,7 +3139,7 @@ html[data-theme="dark"] {
   padding-left: 20px;
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--text-primary);
+  color: #FFFFFF;
 }
 
 .fyrax-step-list li::before {
@@ -3144,32 +3147,16 @@ html[data-theme="dark"] {
   position: absolute;
   left: 0;
   top: 0;
-  color: #2563EB;
+  color: #7DD3FC;
   font-weight: 800;
 }
 
-[data-theme="dark"] .fyrax-steps-eyebrow,
-[data-theme="dark"] .fyrax-step-kicker,
-[data-theme="dark"] .fyrax-step-list li::before {
+[data-theme="dark"] .fyrax-steps-eyebrow {
   color: #60A5FA;
 }
 
-[data-theme="dark"] .fyrax-step-name {
-  color: #E0F2FE;
-}
-
-[data-theme="dark"] .fyrax-step-icon {
-  background: rgba(37, 99, 235, 0.22);
-  color: #93C5FD;
-}
-
-[data-theme="dark"] .fyrax-step-icon.accent {
-  background: rgba(14, 165, 233, 0.24);
-  color: #7DD3FC;
-}
-
-[data-theme="dark"] .fyrax-step-num {
-  color: rgba(148, 163, 184, 0.14);
+[data-theme="dark"] .fyrax-step-card {
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
 }
 
 @media (max-width: 900px) {
