@@ -2763,21 +2763,15 @@ html[data-theme="dark"] {
   color: #FFFFFF;
 }
 
-/* Shaded building photo on the left side, fading out behind the right-side shield */
+/* Shaded building photo layer with dark shade over the deep-blue gradient */
 .dash-hero::before {
   content: "";
   position: absolute;
   inset: 0;
-<<<<<<< HEAD
   background: url("../icons/pexels-kevin-yang-538938021-35325852.jpg") center 62% / cover no-repeat;
-  opacity: 0.34;
-=======
-  background: url("../icons/hero-buildings.png") center 62% / cover no-repeat;
-  opacity: 0.30;
->>>>>>> parent of 6007c70 (update)
+  opacity: 0.24;
   mix-blend-mode: luminosity;
-  -webkit-mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.90) 34%, rgba(0, 0, 0, 0.20) 56%, transparent 70%);
-  mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.90) 34%, rgba(0, 0, 0, 0.20) 56%, transparent 70%);
+  filter: brightness(0.62) contrast(1.1);
   pointer-events: none;
   z-index: 0;
 }

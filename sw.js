@@ -1,9 +1,5 @@
 // Service worker to cache Fyrax files so it can install on mobile
-<<<<<<< HEAD
-const CACHE_NAME = "fyrax-pwa-v51";
-=======
-const CACHE_NAME = "fyrax-pwa-v47";
->>>>>>> parent of 6007c70 (update)
+const CACHE_NAME = "fyrax-pwa-v52";
 const APP_SHELL = [
   "./",
   "./index.html",
