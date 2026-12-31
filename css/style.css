@@ -2729,6 +2729,10 @@ html[data-theme="dark"] {
 .dash-hero {
   position: relative;
   overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.85fr);
+  align-items: center;
+  gap: 24px;
   margin: 0 0 22px;
   padding: 34px 36px;
   border-radius: 22px;
@@ -2739,6 +2743,76 @@ html[data-theme="dark"] {
   border: 1px solid rgba(147, 197, 253, 0.25);
   box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16);
   color: #FFFFFF;
+}
+
+.dash-hero-content {
+  position: relative;
+  z-index: 2;
+}
+
+.dash-hero-visual {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+}
+
+.dash-hero-art {
+  width: 100%;
+  max-width: 390px;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 12px 28px rgba(14, 165, 233, 0.22));
+}
+
+.hero-float-chip {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #F0F9FF;
+  background: rgba(15, 23, 42, 0.56);
+  border: 1px solid rgba(186, 230, 253, 0.28);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 20px rgba(2, 6, 23, 0.28);
+  white-space: nowrap;
+  animation: fyraxHeroFloat 5s ease-in-out infinite;
+}
+
+.hero-float-chip .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.hero-float-chip .dot.amber { background: #FBBF24; }
+.hero-float-chip .dot.cyan { background: #38BDF8; }
+.hero-float-chip .dot.green { background: #34D399; }
+.hero-float-chip .dot.rose { background: #F43F5E; }
+
+.hero-float-chip.chip-tl { top: 10px; left: 2px; animation-delay: 0s; }
+.hero-float-chip.chip-tr { top: 12px; right: 2px; animation-delay: 1.2s; }
+.hero-float-chip.chip-bl { bottom: 10px; left: 4px; animation-delay: 2.1s; }
+.hero-float-chip.chip-br { bottom: 12px; right: 4px; animation-delay: 0.8s; }
+
+@keyframes fyraxHeroFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@media (max-width: 880px) {
+  .dash-hero {
+    grid-template-columns: 1fr;
+  }
+  .dash-hero-visual {
+    display: none;
+  }
 }
 
 .dash-hero-badge {
@@ -2867,5 +2941,211 @@ html[data-theme="dark"] {
   .dash-hero-btn {
     padding: 9px 16px;
     font-size: 0.84rem;
+  }
+}
+
+/* 3-card "How Fyrax Protects" section below dashboard */
+.fyrax-steps {
+  margin-top: 42px;
+  padding: 12px 0 8px;
+}
+
+.fyrax-steps-head {
+  text-align: center;
+  max-width: 620px;
+  margin: 0 auto 28px;
+}
+
+.fyrax-steps-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #2563EB;
+  margin-bottom: 10px;
+}
+
+.fyrax-steps-eyebrow::before,
+.fyrax-steps-eyebrow::after {
+  content: "";
+  width: 34px;
+  height: 1.5px;
+  background: rgba(37, 99, 235, 0.55);
+  border-radius: 999px;
+}
+
+.fyrax-steps-title {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.8vw, 2.15rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+}
+
+.fyrax-steps-sub {
+  margin: 10px auto 0;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.fyrax-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.fyrax-step-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 26px 24px 24px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.fyrax-step-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #1D4ED8, #38BDF8);
+  transition: width 0.22s ease;
+}
+
+.fyrax-step-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(37, 99, 235, 0.35);
+  box-shadow: 0 16px 34px rgba(37, 99, 235, 0.10);
+}
+
+.fyrax-step-card:hover::before {
+  width: 100%;
+}
+
+.fyrax-step-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.fyrax-step-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #EFF6FF;
+  color: #2563EB;
+}
+
+.fyrax-step-icon.accent {
+  background: #DBEAFE;
+  color: #1D4ED8;
+}
+
+.fyrax-step-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.fyrax-step-num {
+  font-size: 2.35rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: rgba(15, 23, 42, 0.08);
+  user-select: none;
+}
+
+.fyrax-step-kicker {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #2563EB;
+  margin-bottom: 8px;
+}
+
+.fyrax-step-name {
+  margin: 0 0 10px;
+  font-size: 1.18rem;
+  font-weight: 800;
+  line-height: 1.28;
+  letter-spacing: -0.015em;
+  color: #0F249E;
+}
+
+.fyrax-step-desc {
+  margin: 0 0 18px;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.fyrax-step-list {
+  list-style: none;
+  margin: auto 0 0;
+  padding: 16px 0 0;
+  border-top: 1px dashed var(--border-strong);
+  display: grid;
+  gap: 8px;
+}
+
+.fyrax-step-list li {
+  position: relative;
+  padding-left: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.fyrax-step-list li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: #2563EB;
+  font-weight: 800;
+}
+
+[data-theme="dark"] .fyrax-steps-eyebrow,
+[data-theme="dark"] .fyrax-step-kicker,
+[data-theme="dark"] .fyrax-step-list li::before {
+  color: #60A5FA;
+}
+
+[data-theme="dark"] .fyrax-step-name {
+  color: #E0F2FE;
+}
+
+[data-theme="dark"] .fyrax-step-icon {
+  background: rgba(37, 99, 235, 0.22);
+  color: #93C5FD;
+}
+
+[data-theme="dark"] .fyrax-step-icon.accent {
+  background: rgba(14, 165, 233, 0.24);
+  color: #7DD3FC;
+}
+
+[data-theme="dark"] .fyrax-step-num {
+  color: rgba(148, 163, 184, 0.14);
+}
+
+@media (max-width: 900px) {
+  .fyrax-steps-grid {
+    grid-template-columns: 1fr;
   }
 }
