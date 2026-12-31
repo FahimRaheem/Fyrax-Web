@@ -1009,6 +1009,20 @@
     let selectedType = "email";
 
     const listEl = document.getElementById("extraRecipientsList");
+    const ownerHeadingEl = document.getElementById("recipientListHeading");
+    const captionEl = document.getElementById("recipientListCaption");
+    const userColHeadEl = document.getElementById("recipientUserColHead");
+    const searchInputEl = document.getElementById("recipientSearchInput");
+    const openCrudAddBtn = document.getElementById("openCrudAddBtn");
+    const crudPanelEl = document.getElementById("crudRecipientPanel");
+    const crudPanelTitleEl = document.getElementById("crudPanelTitle");
+    const crudUserWrapEl = document.getElementById("crudUserWrap");
+    const crudUserSelectEl = document.getElementById("crudUserSelect");
+    const crudChannelSelectEl = document.getElementById("crudChannelSelect");
+    const crudValueInputEl = document.getElementById("crudValueInput");
+    const crudCancelBtn = document.getElementById("crudCancelBtn");
+    const crudSaveBtn = document.getElementById("crudSaveBtn");
+
     const addBtn = document.getElementById("addRecipientBtn");
     const panelEl = document.getElementById("addRecipientPanel");
     const inputEl = document.getElementById("newRecipientInput");
@@ -1016,25 +1030,322 @@
     const cancelBtn = document.getElementById("cancelAddRecipient");
     const typeBtns = panelEl ? panelEl.querySelectorAll(".recipient-type-btn") : [];
 
+    const isRoleAdmin = (localStorage.getItem("fyrax-role") || "user").toLowerCase() === "admin";
+    let allContacts = [];
+    let adminUsersList = [];
+    let apiCrudAvailable = false;
+    let editingContact = null;
+
+    function updateHeading(isAdminFlag) {
+      if (ownerHeadingEl) {
+        if (isAdminFlag) {
+          ownerHeadingEl.textContent = "All Contact Details";
+        } else {
+          const savedName = (localStorage.getItem("fyrax-user-name") || "").trim();
+          const savedEmail = (localStorage.getItem("fyrax-user-email") || "").trim();
+          ownerHeadingEl.textContent = savedName || savedEmail || "Account Holder";
+        }
+      }
+      if (captionEl) {
+        captionEl.textContent = isAdminFlag
+          ? "Admin view: showing all users' email, Telegram, and FRV filing contacts"
+          : "Your saved email, Telegram, and FRV filing contact details";
+      }
+      if (userColHeadEl) {
+        userColHeadEl.style.display = isAdminFlag ? "" : "none";
+      }
+    }
+
+    updateHeading(isRoleAdmin);
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getChannelMeta(type, kind) {
+      if (kind === "primary_email") return { label: "Email", role: "Primary Email", cls: "", mono: false };
+      if (kind === "primary_telegram") return { label: "Telegram", role: "Primary Telegram", cls: "telegram", mono: true };
+      if (type === "telegram") return { label: "Telegram", role: "Telegram Contact", cls: "telegram", mono: true };
+      if (type === "frv") return { label: "FRV Filing", role: "Fire Rescue Victoria", cls: "frv", mono: false };
+      return { label: "Email", role: "Backup Email", cls: "", mono: false };
+    }
+
+    function buildLocalFallbackContacts() {
+      const savedName = (localStorage.getItem("fyrax-user-name") || "").trim() || "Account Holder";
+      const savedEmail = (localStorage.getItem("fyrax-user-email") || "").trim();
+      const rows = [];
+      const pEmail = (document.getElementById("alertEmail")?.value || "").trim();
+      const pTg = (document.getElementById("telegramChatId")?.value || "").trim();
+      if (pEmail) {
+        rows.push({ user_id: 0, user_name: savedName, user_email: savedEmail, kind: "primary_email", index: null, type: "email", value: pEmail });
+      }
+      if (pTg) {
+        rows.push({ user_id: 0, user_name: savedName, user_email: savedEmail, kind: "primary_telegram", index: null, type: "telegram", value: pTg });
+      }
+      extraRecipients.forEach((item, idx) => {
+        rows.push({ user_id: 0, user_name: savedName, user_email: savedEmail, kind: "extra", index: idx, type: item.type, value: item.value });
+      });
+      return rows;
+    }
+
     function renderExtraRecipients() {
       if (!listEl) return;
-      listEl.innerHTML = extraRecipients.map((item, idx) => `
-        <div class="extra-recipient-item">
-          <div class="extra-recipient-info">
-            <span class="tag ${item.type === "telegram" ? "telegram" : ""}">${item.type === "telegram" ? "Telegram" : "Email"}</span>
-            <span class="extra-recipient-val ${item.type === "telegram" ? "mono" : ""}">${item.value}</span>
-          </div>
-          <button type="button" class="recipient-remove-btn" data-index="${idx}" title="Remove recipient" aria-label="Remove recipient">&times;</button>
-        </div>
-      `).join("");
+      const showUserCol = apiCrudAvailable ? isRoleAdmin || (adminUsersList.length > 0) : false;
+      const showColCount = showUserCol ? 5 : 4;
+      if (userColHeadEl) userColHeadEl.style.display = showUserCol ? "" : "none";
+
+      const sourceRows = apiCrudAvailable ? allContacts : buildLocalFallbackContacts();
+      const query = (searchInputEl?.value || "").trim().toLowerCase();
+      const filtered = query
+        ? sourceRows.filter((item) => {
+            const meta = getChannelMeta(item.type, item.kind);
+            return [item.user_name, item.user_email, meta.role, meta.label, item.value]
+              .some((v) => String(v || "").toLowerCase().includes(query));
+          })
+        : sourceRows;
+
+      if (!filtered.length) {
+        listEl.innerHTML = `
+          <tr>
+            <td colspan="${showColCount}" style="text-align:center;color:var(--text-muted);padding:18px 12px;">
+              ${query ? "No contacts match your search." : "No contact details added yet. Click <strong>+ Add contact</strong> above to add Email, Telegram, or FRV filing contacts."}
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((item, pos) => {
+        const meta = getChannelMeta(item.type, item.kind);
+        const val = escapeHtml(item.value);
+        const ownerCell = showUserCol
+          ? `<td><strong>${escapeHtml(item.user_name)}</strong><div style="font-size:0.75rem;color:var(--text-muted);">${escapeHtml(item.user_email)}</div></td>`
+          : "";
+        return `
+          <tr>
+            ${ownerCell}
+            <td><strong>${meta.role}</strong></td>
+            <td><span class="tag ${meta.cls}">${meta.label}</span></td>
+            <td class="${meta.mono ? "mono" : ""}" style="word-break:break-word;">${val}</td>
+            <td style="text-align:right;white-space:nowrap;">
+              <button type="button" class="btn btn-secondary btn-sm recipient-edit-btn" data-pos="${pos}" style="height:auto;padding:5px 10px;border-radius:8px;font-size:0.78rem;margin-right:6px;">Edit</button>
+              <button type="button" class="btn btn-secondary btn-sm recipient-remove-btn" data-pos="${pos}" style="height:auto;padding:5px 10px;border-radius:8px;font-size:0.78rem;color:#B91C1C;border-color:rgba(220,38,38,0.3);">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll(".recipient-edit-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = filtered[Number(btn.dataset.pos)];
+          if (item) openCrudPanel(item);
+        });
+      });
 
       listEl.querySelectorAll(".recipient-remove-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const i = Number(btn.dataset.index);
-          extraRecipients.splice(i, 1);
-          renderExtraRecipients();
-          showToast("Recipient removed (click Save to keep)");
+        btn.addEventListener("click", async () => {
+          const item = filtered[Number(btn.dataset.pos)];
+          if (!item) return;
+          if (!confirm(`Delete this ${getChannelMeta(item.type, item.kind).label} contact (${item.value})?`)) return;
+
+          if (apiCrudAvailable && token) {
+            try {
+              const params = new URLSearchParams({ user_id: String(item.user_id), kind: item.kind });
+              if (item.kind === "extra" && item.index !== null) params.set("index", String(item.index));
+              const res = await fetch(`${API_BASE}/api/recipients?${params.toString()}`, {
+                method: "DELETE",
+                headers: { "X-Session-Token": token }
+              });
+              const data = await res.json();
+              if (!res.ok) {
+                showToast(data.detail || "Could not delete contact.");
+                return;
+              }
+              await Promise.all([loadRecipients(), loadSettings()]);
+              showToast("Contact deleted");
+            } catch (err) {
+              showToast("Could not reach backend server.");
+            }
+          } else {
+            if (item.kind === "primary_email") document.getElementById("alertEmail").value = "";
+            else if (item.kind === "primary_telegram") document.getElementById("telegramChatId").value = "";
+            else if (item.kind === "extra" && item.index !== null) extraRecipients.splice(item.index, 1);
+            renderExtraRecipients();
+            showToast("Contact removed (click Save settings to keep)");
+          }
         });
+      });
+    }
+
+    function updateCrudPlaceholder() {
+      if (!crudValueInputEl || !crudChannelSelectEl) return;
+      const t = crudChannelSelectEl.value;
+      if (t === "telegram") {
+        crudValueInputEl.placeholder = "e.g. 9876543210";
+        crudValueInputEl.classList.add("mono");
+      } else if (t === "frv") {
+        crudValueInputEl.placeholder = "e.g. FRV Station 1 / filing@frv.vic.gov.au";
+        crudValueInputEl.classList.remove("mono");
+      } else {
+        crudValueInputEl.placeholder = "backup@example.com";
+        crudValueInputEl.classList.remove("mono");
+      }
+    }
+
+    function openCrudPanel(item) {
+      if (!crudPanelEl) return;
+      editingContact = item || null;
+      crudPanelEl.classList.add("open");
+      crudPanelEl.setAttribute("aria-hidden", "false");
+
+      const showUserPicker = !editingContact && adminUsersList.length > 0;
+      if (crudUserWrapEl) crudUserWrapEl.style.display = showUserPicker ? "" : "none";
+      if (showUserPicker && crudUserSelectEl) {
+        crudUserSelectEl.innerHTML = adminUsersList
+          .map((u) => `<option value="${u.id}">${escapeHtml(u.full_name)} (${escapeHtml(u.email)})</option>`)
+          .join("");
+      }
+
+      if (editingContact) {
+        if (crudPanelTitleEl) crudPanelTitleEl.textContent = "Edit contact details";
+        if (crudSaveBtn) crudSaveBtn.textContent = "Update contact";
+        if (crudChannelSelectEl) {
+          crudChannelSelectEl.value = editingContact.type;
+          crudChannelSelectEl.disabled = editingContact.kind !== "extra";
+        }
+        if (crudValueInputEl) crudValueInputEl.value = editingContact.value;
+      } else {
+        if (crudPanelTitleEl) crudPanelTitleEl.textContent = "Add new contact";
+        if (crudSaveBtn) crudSaveBtn.textContent = "Save contact";
+        if (crudChannelSelectEl) {
+          crudChannelSelectEl.value = "email";
+          crudChannelSelectEl.disabled = false;
+        }
+        if (crudValueInputEl) crudValueInputEl.value = "";
+      }
+      updateCrudPlaceholder();
+      if (crudValueInputEl) crudValueInputEl.focus();
+    }
+
+    function closeCrudPanel() {
+      if (!crudPanelEl) return;
+      editingContact = null;
+      crudPanelEl.classList.remove("open");
+      crudPanelEl.setAttribute("aria-hidden", "true");
+      if (crudValueInputEl) crudValueInputEl.value = "";
+      if (crudChannelSelectEl) crudChannelSelectEl.disabled = false;
+    }
+
+    async function loadRecipients() {
+      if (!token) {
+        apiCrudAvailable = false;
+        renderExtraRecipients();
+        return;
+      }
+      try {
+        const res = await fetch(`${API_BASE}/api/recipients`, {
+          headers: { "X-Session-Token": token }
+        });
+        if (!res.ok) {
+          apiCrudAvailable = false;
+          renderExtraRecipients();
+          return;
+        }
+        const data = await res.json();
+        apiCrudAvailable = true;
+        allContacts = Array.isArray(data.recipients) ? data.recipients : [];
+        adminUsersList = Array.isArray(data.users) ? data.users : [];
+        updateHeading(Boolean(data.is_admin));
+        renderExtraRecipients();
+      } catch (err) {
+        apiCrudAvailable = false;
+        renderExtraRecipients();
+      }
+    }
+
+    if (searchInputEl) {
+      searchInputEl.addEventListener("input", renderExtraRecipients);
+    }
+    if (openCrudAddBtn) {
+      openCrudAddBtn.addEventListener("click", () => openCrudPanel(null));
+    }
+    if (crudCancelBtn) {
+      crudCancelBtn.addEventListener("click", closeCrudPanel);
+    }
+    if (crudChannelSelectEl) {
+      crudChannelSelectEl.addEventListener("change", updateCrudPlaceholder);
+    }
+    if (crudSaveBtn) {
+      crudSaveBtn.addEventListener("click", async () => {
+        const rType = (crudChannelSelectEl?.value || "email").trim().toLowerCase();
+        const rVal = (crudValueInputEl?.value || "").trim();
+        if (!rVal) {
+          showToast("Please enter contact details");
+          crudValueInputEl?.focus();
+          return;
+        }
+        if (rType === "email" && !rVal.includes("@")) {
+          showToast("Please enter a valid email address");
+          crudValueInputEl?.focus();
+          return;
+        }
+
+        if (apiCrudAvailable && token) {
+          try {
+            let res;
+            if (editingContact) {
+              res = await fetch(`${API_BASE}/api/recipients`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json", "X-Session-Token": token },
+                body: JSON.stringify({
+                  user_id: editingContact.user_id,
+                  kind: editingContact.kind,
+                  index: editingContact.index,
+                  type: rType,
+                  value: rVal
+                })
+              });
+            } else {
+              const body = { type: rType, value: rVal };
+              if (adminUsersList.length > 0 && crudUserSelectEl?.value) {
+                body.user_id = Number(crudUserSelectEl.value);
+              }
+              res = await fetch(`${API_BASE}/api/recipients`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "X-Session-Token": token },
+                body: JSON.stringify(body)
+              });
+            }
+            const data = await res.json();
+            if (!res.ok) {
+              showToast(data.detail || "Could not save contact.");
+              return;
+            }
+            closeCrudPanel();
+            await Promise.all([loadRecipients(), loadSettings()]);
+            showToast(editingContact ? "Contact updated" : "Contact added");
+          } catch (err) {
+            showToast("Could not reach backend server.");
+          }
+        } else {
+          if (editingContact) {
+            if (editingContact.kind === "primary_email") document.getElementById("alertEmail").value = rVal;
+            else if (editingContact.kind === "primary_telegram") document.getElementById("telegramChatId").value = rVal;
+            else if (editingContact.kind === "extra" && editingContact.index !== null) {
+              extraRecipients[editingContact.index] = { type: rType, value: rVal };
+            }
+          } else {
+            extraRecipients.push({ type: rType, value: rVal });
+          }
+          closeCrudPanel();
+          renderExtraRecipients();
+          showToast("Contact saved locally (click Save settings to keep)");
+        }
       });
     }
 
@@ -1046,6 +1357,10 @@
           inputEl.type = "text";
           inputEl.placeholder = "e.g. 9876543210";
           inputEl.classList.add("mono");
+        } else if (type === "frv") {
+          inputEl.type = "text";
+          inputEl.placeholder = "e.g. FRV Station 1 / filing@frv.vic.gov.au";
+          inputEl.classList.remove("mono");
         } else {
           inputEl.type = "email";
           inputEl.placeholder = "backup@example.com";
@@ -1077,10 +1392,15 @@
     }
 
     if (confirmBtn && inputEl) {
-      confirmBtn.addEventListener("click", () => {
+      confirmBtn.addEventListener("click", async () => {
         const val = inputEl.value.trim();
         if (!val) {
-          showToast(selectedType === "email" ? "Please enter an email address" : "Please enter a Telegram Chat ID");
+          const msg = selectedType === "email"
+            ? "Please enter an email address"
+            : selectedType === "frv"
+              ? "Please enter FRV filing contact details"
+              : "Please enter a Telegram Chat ID";
+          showToast(msg);
           inputEl.focus();
           return;
         }
@@ -1088,6 +1408,29 @@
           showToast("Please enter a valid email address");
           inputEl.focus();
           return;
+        }
+        if (apiCrudAvailable && token) {
+          try {
+            const res = await fetch(`${API_BASE}/api/recipients`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-Session-Token": token },
+              body: JSON.stringify({ type: selectedType, value: val })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+              showToast(data.detail || "Could not add recipient.");
+              return;
+            }
+            inputEl.value = "";
+            panelEl.classList.remove("open");
+            panelEl.setAttribute("aria-hidden", "true");
+            await Promise.all([loadRecipients(), loadSettings()]);
+            showToast(getChannelMeta(selectedType, "extra").label + " recipient added");
+            return;
+          } catch (err) {
+            showToast("Could not reach backend server.");
+            return;
+          }
         }
         const exists = extraRecipients.some((r) => r.type === selectedType && r.value.toLowerCase() === val.toLowerCase());
         if (exists) {
@@ -1099,11 +1442,11 @@
         inputEl.value = "";
         panelEl.classList.remove("open");
         panelEl.setAttribute("aria-hidden", "true");
-        showToast((selectedType === "email" ? "Email" : "Telegram") + " recipient added");
+        showToast(getChannelMeta(selectedType, "extra").label + " recipient added (click Save settings to keep)");
       });
     }
 
-    loadSettings();
+    Promise.all([loadSettings(), loadRecipients()]);
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -1135,6 +1478,7 @@
           return;
         }
         applySettings(data.settings || payload);
+        loadRecipients();
         showToast("Alert settings saved to database");
       } catch (err) {
         showToast("Backend server is not running on port 8000.");

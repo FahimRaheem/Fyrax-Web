@@ -1729,9 +1729,58 @@ tbody tr:hover {
 
 .recipient-type-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   margin-bottom: 12px;
+}
+
+.tag.frv {
+  background: rgba(220, 38, 38, 0.12);
+  color: #B91C1C;
+  border: 1px solid rgba(220, 38, 38, 0.25);
+}
+
+html.dark .tag.frv {
+  background: rgba(248, 113, 113, 0.18);
+  color: #FCA5A5;
+  border-color: rgba(248, 113, 113, 0.35);
+}
+
+.recipient-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.recipient-toolbar .input {
+  width: 260px;
+  max-width: 100%;
+  height: 38px;
+}
+
+.crud-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+
+.crud-value-col {
+  grid-column: span 2;
+}
+
+@media (max-width: 680px) {
+  .recipient-toolbar {
+    width: 100%;
+  }
+  .recipient-toolbar .input {
+    width: 100%;
+    flex: 1;
+  }
+  .crud-value-col {
+    grid-column: span 1;
+  }
 }
 
 .recipient-type-btn {

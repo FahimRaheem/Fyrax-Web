@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=58" />
   <meta name="theme-color" content="#2563EB" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icons/logo-mark.svg" />
@@ -171,8 +171,6 @@
             </div>
           </div>
 
-          <div id="extraRecipientsList" class="extra-recipients-list"></div>
-
           <div style="margin-bottom:14px;">
             <button type="button" id="addRecipientBtn" class="btn btn-secondary btn-sm">
               + Add recipient channel
@@ -184,6 +182,7 @@
             <div class="recipient-type-grid">
               <button type="button" class="recipient-type-btn active" data-type="email">New Email address</button>
               <button type="button" class="recipient-type-btn" data-type="telegram">New Telegram</button>
+              <button type="button" class="recipient-type-btn" data-type="frv">FRV filing</button>
             </div>
             <div class="recipient-input-row">
               <input class="input" id="newRecipientInput" type="email" placeholder="backup@example.com" />
@@ -211,12 +210,73 @@
       </section>
     </form>
 
+    <!-- Contact Details CRUD Table (Admin: all users, User: own only) -->
+    <section class="card" id="recipientsTableCard" style="margin-top:24px;">
+      <div class="card-header" style="flex-wrap:wrap;gap:12px;">
+        <div>
+          <h2 class="card-title" id="recipientListHeading">Account Holder</h2>
+          <p class="card-caption" id="recipientListCaption">Recipient contact details &amp; FRV filing list</p>
+        </div>
+        <div class="recipient-toolbar">
+          <input class="input" id="recipientSearchInput" type="search" placeholder="Search name, channel, or contact..." aria-label="Search contact details" />
+          <button type="button" id="openCrudAddBtn" class="btn btn-primary btn-sm" style="white-space:nowrap;height:38px;padding:0 14px;">+ Add contact</button>
+        </div>
+      </div>
+
+      <div id="crudRecipientPanel" class="add-recipient-panel" aria-hidden="true" style="margin-top:0;margin-bottom:16px;">
+        <div id="crudPanelTitle" style="font-size:0.84rem;font-weight:700;margin-bottom:10px;color:var(--text-primary);">Add new contact</div>
+        <div class="crud-form-grid">
+          <div id="crudUserWrap" style="display:none;">
+            <label for="crudUserSelect" style="font-size:0.78rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px;">User</label>
+            <select class="select" id="crudUserSelect"></select>
+          </div>
+          <div>
+            <label for="crudChannelSelect" style="font-size:0.78rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px;">Channel</label>
+            <select class="select" id="crudChannelSelect">
+              <option value="email">Email</option>
+              <option value="telegram">Telegram</option>
+              <option value="frv">FRV Filing</option>
+            </select>
+          </div>
+          <div class="crud-value-col">
+            <label for="crudValueInput" style="font-size:0.78rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px;">Contact Details</label>
+            <input class="input" id="crudValueInput" type="text" placeholder="backup@example.com" />
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+          <button type="button" id="crudCancelBtn" class="btn btn-secondary btn-sm" style="height:36px;padding:0 14px;">Cancel</button>
+          <button type="button" id="crudSaveBtn" class="btn btn-primary btn-sm" style="height:36px;padding:0 16px;">Save contact</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th id="recipientUserColHead" style="display:none;">User</th>
+              <th>Recipient</th>
+              <th>Channel</th>
+              <th>Contact Details</th>
+              <th style="text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="extraRecipientsList">
+            <tr>
+              <td colspan="5" style="text-align:center;color:var(--text-muted);padding:18px 12px;">
+                Loading contact details...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
     <footer class="page-footer">
       <span>Fyrax — Alert Settings</span>
       <span>IoT Fire Risk Monitoring &amp; Alert System</span>
     </footer>
   </main>
 
-  <script src="js/app.js"></script>
+  <script src="js/app.js?v=58"></script>
 </body>
 </html>
