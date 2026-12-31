@@ -2757,14 +2757,27 @@ html[data-theme="dark"] {
   background:
     radial-gradient(ellipse 680px 320px at 86% 20%, rgba(56, 189, 248, 0.28) 0%, transparent 70%),
     radial-gradient(ellipse 520px 300px at 12% 90%, rgba(37, 99, 235, 0.35) 0%, transparent 70%),
-    linear-gradient(125deg, rgba(11, 18, 36, 0.88) 0%, rgba(19, 41, 154, 0.80) 54%, rgba(12, 74, 110, 0.82) 100%),
-    url("../icons/hero-buildings.jpg") center / cover no-repeat;
+    linear-gradient(125deg, #0B1224 0%, #13299A 54%, #0C4A6E 100%);
   border-bottom: 1px solid rgba(147, 197, 253, 0.24);
   box-shadow: 0 14px 34px rgba(15, 23, 42, 0.14);
   color: #FFFFFF;
 }
 
+/* Shaded building photo layer at 30% opacity over the deep-blue gradient */
+.dash-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../icons/hero-buildings.png") center 62% / cover no-repeat;
+  opacity: 0.30;
+  mix-blend-mode: luminosity;
+  pointer-events: none;
+  z-index: 0;
+}
+
 .dash-hero-inner {
+  position: relative;
+  z-index: 1;
   max-width: 1320px;
   margin: 0 auto;
   padding: 40px 24px;

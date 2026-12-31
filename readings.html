@@ -66,12 +66,6 @@
         <h1 class="page-title">Sensor Readings</h1>
         <p class="page-subtitle">Historical telemetry logged from connected ESP32 devices.</p>
       </div>
-
-      <div class="segmented" id="readingsFilter" role="group" aria-label="Filter readings by period">
-        <button type="button" class="active" data-range="today">Today</button>
-        <button type="button" data-range="week">This week</button>
-        <button type="button" data-range="month">This month</button>
-      </div>
     </div>
 
     <!-- Live Risk & Sensors Section -->
@@ -188,10 +182,15 @@
     </div>
 
     <section class="card">
-      <div class="card-header">
+      <div class="card-header" style="flex-wrap:wrap;gap:12px;">
         <div>
           <h2 class="card-title">Recorded Data</h2>
           <p class="card-caption">Historical temperature, humidity, smoke and flame sensor logs</p>
+        </div>
+        <div class="segmented" id="readingsFilter" role="group" aria-label="Filter readings by period">
+          <button type="button" class="active" data-range="today">Today</button>
+          <button type="button" data-range="week">This week</button>
+          <button type="button" data-range="month">This month</button>
         </div>
       </div>
 
