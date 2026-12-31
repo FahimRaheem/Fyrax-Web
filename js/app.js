@@ -1806,24 +1806,65 @@
     return localStorage.getItem(APP_NOTIF_KEY) !== "0";
   }
 
-  function playAlertBeep(riskLevel) {
+  let activeAlarmTimer = null;
+
+  function stopAlertAlarm() {
+    if (activeAlarmTimer) {
+      clearInterval(activeAlarmTimer);
+      activeAlarmTimer = null;
+    }
+    if (navigator.vibrate) {
+      try { navigator.vibrate(0); } catch (e) {}
+    }
+  }
+
+  function playAlertTone(riskLevel) {
     try {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return;
       const ctx = new AudioCtx();
+      const now = ctx.currentTime;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.value = riskLevel === "High" ? 880 : 620;
-      gain.gain.value = 0.08;
       osc.connect(gain);
       gain.connect(ctx.destination);
-      osc.start();
-      setTimeout(() => {
-        osc.stop();
-        ctx.close();
-      }, 260);
+
+      if (riskLevel === "High") {
+        // Two-tone fire alarm siren sweep
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.setValueAtTime(660, now + 0.22);
+        osc.frequency.setValueAtTime(880, now + 0.44);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
+        osc.start(now);
+        osc.stop(now + 0.75);
+        setTimeout(() => ctx.close(), 850);
+      } else {
+        // Gentler reminder chime for medium alerts
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(640, now);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        osc.start(now);
+        osc.stop(now + 0.38);
+        setTimeout(() => ctx.close(), 450);
+      }
     } catch (e) {}
+  }
+
+  function startAlertAlarm(riskLevel) {
+    stopAlertAlarm();
+    const isHigh = riskLevel === "High";
+    const intervalMs = isHigh ? 2200 : 4000;
+    const pulse = () => {
+      playAlertTone(riskLevel);
+      if (navigator.vibrate) {
+        try { navigator.vibrate(isHigh ? [280, 120, 280] : [180]); } catch (e) {}
+      }
+    };
+    pulse();
+    activeAlarmTimer = setInterval(pulse, intervalMs);
   }
 
   function showInAppAlertBanner(alertItem) {
@@ -1831,7 +1872,8 @@
     if (oldBanner) oldBanner.remove();
 
     const risk = String(alertItem.risk_level || "High");
-    const riskClass = risk === "Medium" ? "risk-medium" : risk === "Low" ? "risk-low" : "";
+    const isAlarming = risk === "High" || risk === "Medium";
+    const riskClass = risk === "Medium" ? "risk-medium" : risk === "Low" ? "risk-low" : "is-alarming";
     const banner = document.createElement("div");
     banner.className = `fyrax-alert-banner ${riskClass}`;
     banner.setAttribute("role", "alert");
@@ -1841,23 +1883,37 @@
         <div class="fyrax-alert-banner-desc">${alertItem.reason || "New fire risk alert detected."}</div>
       </div>
       <div class="fyrax-alert-banner-actions">
+        ${isAlarming ? `<button type="button" class="fyrax-alert-banner-stop">Stop</button>` : ""}
         <a class="fyrax-alert-banner-link" href="alerts.html">View</a>
         <button type="button" class="fyrax-alert-banner-close" aria-label="Close alert">&times;</button>
       </div>
     `;
-    banner.querySelector(".fyrax-alert-banner-close").addEventListener("click", () => banner.remove());
+    const dismiss = () => {
+      stopAlertAlarm();
+      if (banner.parentNode) banner.remove();
+    };
+    const stopBtn = banner.querySelector(".fyrax-alert-banner-stop");
+    if (stopBtn) stopBtn.addEventListener("click", dismiss);
+    banner.querySelector(".fyrax-alert-banner-link").addEventListener("click", stopAlertAlarm);
+    banner.querySelector(".fyrax-alert-banner-close").addEventListener("click", dismiss);
     document.body.appendChild(banner);
-    setTimeout(() => { if (banner.parentNode) banner.remove(); }, 9000);
+    if (!isAlarming) {
+      setTimeout(dismiss, 9000);
+    }
   }
 
   async function showDeviceNotification(alertItem) {
     if (!("Notification" in window) || Notification.permission !== "granted") return;
+    const isHigh = String(alertItem.risk_level || "High") === "High";
     const title = `Fyrax ${alertItem.risk_level || "High"} Fire Alert`;
     const options = {
       body: `${alertItem.device_name || "Device"}: ${alertItem.reason || "Check Alerts page."}`,
       icon: "./icons/logo-mark.svg",
       badge: "./icons/logo-mark.svg",
       tag: `fyrax-alert-${alertItem.id || "test"}`,
+      renotify: true,
+      requireInteraction: isHigh,
+      vibrate: isHigh ? [280, 120, 280, 120, 280] : [180],
       data: { url: "./alerts.html" }
     };
     try {
@@ -1875,7 +1931,7 @@
   function triggerAppAlert(alertItem) {
     showInAppAlertBanner(alertItem);
     if (alertItem.risk_level === "High" || alertItem.risk_level === "Medium") {
-      playAlertBeep(alertItem.risk_level);
+      startAlertAlarm(alertItem.risk_level);
     }
     showDeviceNotification(alertItem);
   }
