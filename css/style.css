@@ -2724,3 +2724,148 @@ html[data-theme="dark"] {
   0%, 100% { box-shadow: 0 18px 40px rgba(15, 23, 42, 0.35), 0 0 0 0 rgba(220, 38, 38, 0.55); }
   50% { box-shadow: 0 18px 40px rgba(15, 23, 42, 0.45), 0 0 0 10px rgba(220, 38, 38, 0); }
 }
+
+/* Dashboard deep-blue hero banner */
+.dash-hero {
+  position: relative;
+  overflow: hidden;
+  margin: 0 0 22px;
+  padding: 34px 36px;
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse 520px 260px at 88% 18%, rgba(56, 189, 248, 0.28) 0%, transparent 70%),
+    radial-gradient(ellipse 420px 260px at 14% 90%, rgba(37, 99, 235, 0.35) 0%, transparent 70%),
+    linear-gradient(125deg, #0B1224 0%, #13299A 54%, #0C4A6E 100%);
+  border: 1px solid rgba(147, 197, 253, 0.25);
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16);
+  color: #FFFFFF;
+}
+
+.dash-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 13px;
+  margin-bottom: 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #E0F2FE;
+}
+
+.dash-hero-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #F43F5E;
+  box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.28);
+}
+
+.dash-hero-title {
+  margin: 0;
+  font-size: clamp(1.75rem, 3.4vw, 2.55rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: #FFFFFF;
+}
+
+.dash-hero-title span {
+  display: block;
+  margin-top: 2px;
+  color: #38BDF8;
+}
+
+.dash-hero-sub {
+  margin: 14px 0 22px;
+  max-width: 560px;
+  font-size: 0.96rem;
+  line-height: 1.55;
+  color: rgba(226, 232, 240, 0.92);
+}
+
+.dash-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.dash-hero-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+
+.dash-hero-btn:hover {
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+
+.dash-hero-btn.primary {
+  background: #2563EB;
+  color: #FFFFFF;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+}
+
+.dash-hero-btn.primary:hover {
+  background: #1D4ED8;
+}
+
+.dash-hero-btn.outline {
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  background: rgba(255, 255, 255, 0.06);
+  color: #FFFFFF;
+}
+
+.dash-hero-btn.outline:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.65);
+}
+
+.dash-hero-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 4px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #E0F2FE;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: rgba(224, 242, 254, 0.45);
+}
+
+.dash-hero-link:hover {
+  color: #FFFFFF;
+  text-decoration-color: #FFFFFF;
+}
+
+[data-theme="dark"] .dash-hero {
+  border-color: rgba(56, 189, 248, 0.25);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.42);
+}
+
+@media (max-width: 600px) {
+  .dash-hero {
+    padding: 24px 20px;
+    border-radius: 18px;
+  }
+  .dash-hero-actions {
+    gap: 10px;
+  }
+  .dash-hero-btn {
+    padding: 9px 16px;
+    font-size: 0.84rem;
+  }
+}

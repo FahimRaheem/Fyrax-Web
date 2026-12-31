@@ -62,12 +62,25 @@
   </header>
 
   <main class="container">
-    <div class="page-header">
-      <div>
-        <h1 class="page-title">Fire Risk Dashboard</h1>
-        <p class="page-subtitle">Real-time multi-sensor fusion across your registered ESP32 nodes.</p>
+    <!-- Hero Banner -->
+    <section class="dash-hero" aria-label="Dashboard overview banner">
+      <div class="dash-hero-badge">
+        <span class="dash-hero-dot" aria-hidden="true"></span>
+        Real-Time Fire Protection
       </div>
-    </div>
+      <h1 class="dash-hero-title">
+        Smart Fire Safety
+        <span>For Modern Spaces</span>
+      </h1>
+      <p class="dash-hero-sub">
+        Multi-sensor fusion across registered ESP32 nodes — monitoring temperature, humidity, smoke and flame to deliver instant, reliable alerts.
+      </p>
+      <div class="dash-hero-actions">
+        <a class="dash-hero-btn primary" href="alerts.html">View Alerts <span aria-hidden="true">&rarr;</span></a>
+        <a class="dash-hero-btn outline" href="devices.html">Manage Devices</a>
+        <a class="dash-hero-link" href="readings.html">Live Readings <span aria-hidden="true">&rarr;</span></a>
+      </div>
+    </section>
 
     <!-- Top Control Bar -->
     <section class="control-bar" aria-label="Device controls">
@@ -83,56 +96,6 @@
         Simulate reading
       </button>
     </section>
-
-    <!-- Overview Section -->
-    <div class="dash-section dash-sec-overview">
-      <div class="dash-section-label"><span class="dash-section-dot"></span>Overview</div>
-      <section class="grid grid-4" aria-label="Key metrics">
-      <div class="card kpi-card tone-blue">
-        <div>
-          <div class="kpi-label">Devices online</div>
-          <div class="kpi-value" id="kpiDevicesOnline">0/0</div>
-          <div class="kpi-meta">Australian premises</div>
-        </div>
-        <div class="icon-box">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="5" y="5" rx="2"/><path d="M9 9h6v6H9z"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>
-        </div>
-      </div>
-
-      <div class="card kpi-card tone-amber">
-        <div>
-          <div class="kpi-label">Alerts today</div>
-          <div class="kpi-value" id="kpiAlertsToday">1</div>
-          <div class="kpi-meta">5-min cooldown active</div>
-        </div>
-        <div class="icon-box med">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.2c0 .9-.3 1.8-.9 2.5L4 16a1.4 1.4 0 0 0 1.1 2.3h13.8A1.4 1.4 0 0 0 20 16l-1.1-1.3a3.9 3.9 0 0 1-.9-2.5V9a6 6 0 0 0-6-6Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 18.3a2.5 2.5 0 0 0 5 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        </div>
-      </div>
-
-      <div class="card kpi-card tone-green">
-        <div>
-          <div class="kpi-label">Current risk</div>
-          <div class="kpi-value" id="kpiCurrentRisk" style="color:var(--risk-low);">Low</div>
-          <div class="kpi-meta">ML sensor fusion</div>
-        </div>
-        <div class="icon-box low" id="kpiRiskIcon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
-        </div>
-      </div>
-
-      <div class="card kpi-card tone-violet">
-        <div>
-          <div class="kpi-label">Device uptime</div>
-          <div class="kpi-value" id="kpiUptime">99.4%</div>
-          <div class="kpi-meta">Last 30 days</div>
-        </div>
-        <div class="icon-box violet">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-        </div>
-      </div>
-      </section>
-    </div>
 
     <!-- Live Risk & Sensors Section -->
     <div class="dash-section dash-sec-sensors">
@@ -243,6 +206,56 @@
             <div id="sensor-flame-spark"></div>
           </div>
         </article>
+      </div>
+      </section>
+    </div>
+
+    <!-- Overview Section -->
+    <div class="dash-section dash-sec-overview">
+      <div class="dash-section-label"><span class="dash-section-dot"></span>Overview</div>
+      <section class="grid grid-4" aria-label="Key metrics">
+      <div class="card kpi-card tone-blue">
+        <div>
+          <div class="kpi-label">Devices online</div>
+          <div class="kpi-value" id="kpiDevicesOnline">0/0</div>
+          <div class="kpi-meta">Australian premises</div>
+        </div>
+        <div class="icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="5" y="5" rx="2"/><path d="M9 9h6v6H9z"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>
+        </div>
+      </div>
+
+      <div class="card kpi-card tone-amber">
+        <div>
+          <div class="kpi-label">Alerts today</div>
+          <div class="kpi-value" id="kpiAlertsToday">1</div>
+          <div class="kpi-meta">5-min cooldown active</div>
+        </div>
+        <div class="icon-box med">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.2c0 .9-.3 1.8-.9 2.5L4 16a1.4 1.4 0 0 0 1.1 2.3h13.8A1.4 1.4 0 0 0 20 16l-1.1-1.3a3.9 3.9 0 0 1-.9-2.5V9a6 6 0 0 0-6-6Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 18.3a2.5 2.5 0 0 0 5 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </div>
+      </div>
+
+      <div class="card kpi-card tone-green">
+        <div>
+          <div class="kpi-label">Current risk</div>
+          <div class="kpi-value" id="kpiCurrentRisk" style="color:var(--risk-low);">Low</div>
+          <div class="kpi-meta">ML sensor fusion</div>
+        </div>
+        <div class="icon-box low" id="kpiRiskIcon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+        </div>
+      </div>
+
+      <div class="card kpi-card tone-violet">
+        <div>
+          <div class="kpi-label">Device uptime</div>
+          <div class="kpi-value" id="kpiUptime">99.4%</div>
+          <div class="kpi-meta">Last 30 days</div>
+        </div>
+        <div class="icon-box violet">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
       </div>
       </section>
     </div>
