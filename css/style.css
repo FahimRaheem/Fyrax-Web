@@ -2010,10 +2010,11 @@ body.auth-body .auth-card {
 
 @media (max-width: 880px) {
   body.auth-body {
-    padding: 68px 16px 32px;
+    padding: 72px 16px 32px;
   }
   .auth-top-brand {
-    top: 16px;
+    position: absolute;
+    top: 18px;
     left: 16px;
   }
   .auth-layout {
@@ -2187,6 +2188,7 @@ body.auth-body .auth-card {
 
 @media (max-width: 880px) {
   .auth-top-brand-right {
+    position: absolute;
     left: auto;
     right: 16px;
   }

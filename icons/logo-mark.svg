@@ -1,1 +1,20 @@
-<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 976.74 976.74"><defs><style>.cls-1{fill:url(#linear-gradient);}.cls-2{font-size:119.74px;}.cls-2,.cls-3{fill:#fff;font-family:MyriadPro-Regular, "Myriad Pro", Manrope, Arial, sans-serif;}.cls-3{font-size:97.07px;}.cls-4,.cls-5,.cls-6,.cls-7{fill:none;stroke:#fff;stroke-miterlimit:10;}.cls-4{stroke-width:74.61px;}.cls-5{stroke-width:82.2px;}.cls-6{stroke-width:55.96px;}.cls-7{stroke-width:8.5px;}</style><linearGradient id="linear-gradient" x1="0" y1="445" x2="976.74" y2="531" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#13299A"/><stop offset="1" stop-color="#214FD1"/></linearGradient></defs><rect class="cls-1" width="976.74" height="976.74" rx="74.42"/><text class="cls-2" transform="translate(764.76 255.46)">F</text><text class="cls-3" transform="translate(804.42 257.28)">x</text><polyline class="cls-4" points="251.7 685.2 484.79 452.11 720.16 687.47"/><polyline class="cls-5" points="100 564.62 484.06 180.55 871.87 568.36"/><polyline class="cls-6" points="361.37 820.71 485.33 696.76 610.49 821.92"/><circle class="cls-7" cx="804.42" cy="222.76" r="81.82"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="fyraxBg" x1="0%" y1="15%" x2="100%" y2="85%">
+      <stop offset="0%" stop-color="#13299A" />
+      <stop offset="62%" stop-color="#214FD1" />
+      <stop offset="100%" stop-color="#0EA5E9" />
+    </linearGradient>
+  </defs>
+  <!-- Edge-to-edge rounded icon with no outer white margin -->
+  <rect x="0" y="0" width="512" height="512" rx="88" fill="url(#fyraxBg)" />
+  <!-- Top chevron (largest) -->
+  <polyline points="104,284 256,132 408,284" fill="none" stroke="#FFFFFF" stroke-width="34" stroke-linecap="butt" stroke-linejoin="round" />
+  <!-- Middle chevron (medium) -->
+  <polyline points="164,344 256,252 348,344" fill="none" stroke="#FFFFFF" stroke-width="30" stroke-linecap="butt" stroke-linejoin="round" />
+  <!-- Bottom chevron (smallest) -->
+  <polyline points="212,394 256,350 300,394" fill="none" stroke="#FFFFFF" stroke-width="24" stroke-linecap="butt" stroke-linejoin="round" />
+  <!-- Circular Fx badge -->
+  <circle cx="386" cy="126" r="40" fill="none" stroke="#FFFFFF" stroke-width="6" />
+  <text x="386" y="140" text-anchor="middle" fill="#FFFFFF" font-family="Manrope, 'Segoe UI', Arial, sans-serif" font-size="40" font-weight="600" letter-spacing="-1">Fx</text>
+</svg>
