@@ -979,15 +979,17 @@
 
     const token = localStorage.getItem("fyrax-token") || "";
     let extraRecipients = [];
+    let savedAlertEmail = "";
+    let savedTelegramChatId = "";
 
-    // Fill form inputs from a settings object
+    // Fill notification rules from a settings object and keep saved primary contacts in memory
     function applySettings(cfg) {
       if (cfg.threshold) document.getElementById("thresholdSelect").value = cfg.threshold;
       if (typeof cfg.email_on === "boolean") document.getElementById("toggleEmail").checked = cfg.email_on;
       if (typeof cfg.telegram_on === "boolean") document.getElementById("toggleTelegram").checked = cfg.telegram_on;
       if (typeof cfg.cooldown_on === "boolean") document.getElementById("toggleCooldown").checked = cfg.cooldown_on;
-      if (typeof cfg.alert_email === "string") document.getElementById("alertEmail").value = cfg.alert_email;
-      if (typeof cfg.telegram_chat_id === "string") document.getElementById("telegramChatId").value = cfg.telegram_chat_id;
+      if (typeof cfg.alert_email === "string") savedAlertEmail = cfg.alert_email.trim();
+      if (typeof cfg.telegram_chat_id === "string") savedTelegramChatId = cfg.telegram_chat_id.trim();
       extraRecipients = Array.isArray(cfg.extra_recipients) ? cfg.extra_recipients : [];
       renderExtraRecipients();
     }
@@ -1079,13 +1081,11 @@
       const savedName = (localStorage.getItem("fyrax-user-name") || "").trim() || "Account Holder";
       const savedEmail = (localStorage.getItem("fyrax-user-email") || "").trim();
       const rows = [];
-      const pEmail = (document.getElementById("alertEmail")?.value || "").trim();
-      const pTg = (document.getElementById("telegramChatId")?.value || "").trim();
-      if (pEmail) {
-        rows.push({ user_id: 0, user_name: savedName, user_email: savedEmail, kind: "primary_email", index: null, type: "email", value: pEmail });
+      if (savedAlertEmail) {
+        rows.push({ user_id: 0, user_name: savedName, user_email: savedEmail, kind: "primary_email", index: null, type: "email", value: savedAlertEmail });
       }
-      if (pTg) {
-        rows.push({ user_id: 0, user_name: savedName, user_email: savedEmail, kind: "primary_telegram", index: null, type: "telegram", value: pTg });
+      if (savedTelegramChatId) {
+        rows.push({ user_id: 0, user_name: savedName, user_email: savedEmail, kind: "primary_telegram", index: null, type: "telegram", value: savedTelegramChatId });
       }
       extraRecipients.forEach((item, idx) => {
         rows.push({ user_id: 0, user_name: savedName, user_email: savedEmail, kind: "extra", index: idx, type: item.type, value: item.value });
@@ -1095,11 +1095,13 @@
 
     function renderExtraRecipients() {
       if (!listEl) return;
-      const showUserCol = apiCrudAvailable ? isRoleAdmin || (adminUsersList.length > 0) : false;
+      const showUserCol = isRoleAdmin || (adminUsersList.length > 0);
       const showColCount = showUserCol ? 5 : 4;
       if (userColHeadEl) userColHeadEl.style.display = showUserCol ? "" : "none";
 
-      const sourceRows = apiCrudAvailable ? allContacts : buildLocalFallbackContacts();
+      const sourceRows = (apiCrudAvailable && allContacts.length > 0)
+        ? allContacts
+        : buildLocalFallbackContacts();
       const query = (searchInputEl?.value || "").trim().toLowerCase();
       const filtered = query
         ? sourceRows.filter((item) => {
@@ -1454,14 +1456,52 @@
         showToast("Please sign in to save settings.");
         return;
       }
+
+      const emailInputEl = document.getElementById("alertEmail");
+      const tgInputEl = document.getElementById("telegramChatId");
+      const frvInputEl = document.getElementById("frvFilingInput");
+
+      const enteredEmail = (emailInputEl?.value || "").trim();
+      const enteredTg = (tgInputEl?.value || "").trim();
+      const enteredFrv = (frvInputEl?.value || "").trim();
+
+      if (enteredEmail && !enteredEmail.includes("@")) {
+        showToast("Please enter a valid email address");
+        emailInputEl?.focus();
+        return;
+      }
+
+      let nextAlertEmail = savedAlertEmail;
+      let nextTgChatId = savedTelegramChatId;
+      const nextExtras = extraRecipients.slice();
+
+      const hasDuplicate = (type, value) => {
+        const lower = value.toLowerCase();
+        if (type === "email" && nextAlertEmail.toLowerCase() === lower) return true;
+        if (type === "telegram" && nextTgChatId.toLowerCase() === lower) return true;
+        return nextExtras.some((r) => r.type === type && String(r.value || "").toLowerCase() === lower);
+      };
+
+      if (enteredEmail) {
+        if (!nextAlertEmail) nextAlertEmail = enteredEmail;
+        else if (!hasDuplicate("email", enteredEmail)) nextExtras.push({ type: "email", value: enteredEmail });
+      }
+      if (enteredTg) {
+        if (!nextTgChatId) nextTgChatId = enteredTg;
+        else if (!hasDuplicate("telegram", enteredTg)) nextExtras.push({ type: "telegram", value: enteredTg });
+      }
+      if (enteredFrv && !hasDuplicate("frv", enteredFrv)) {
+        nextExtras.push({ type: "frv", value: enteredFrv });
+      }
+
       const payload = {
         threshold: document.getElementById("thresholdSelect").value,
         email_on: document.getElementById("toggleEmail").checked,
         telegram_on: document.getElementById("toggleTelegram").checked,
         cooldown_on: document.getElementById("toggleCooldown").checked,
-        alert_email: document.getElementById("alertEmail").value.trim(),
-        telegram_chat_id: document.getElementById("telegramChatId").value.trim(),
-        extra_recipients: extraRecipients
+        alert_email: nextAlertEmail,
+        telegram_chat_id: nextTgChatId,
+        extra_recipients: nextExtras
       };
       try {
         const res = await fetch(`${API_BASE}/api/settings`, {
@@ -1477,9 +1517,17 @@
           showToast(data.detail || "Could not save settings.");
           return;
         }
-        applySettings(data.settings || payload);
-        loadRecipients();
-        showToast("Alert settings saved to database");
+        // Clear the input boxes automatically after saving
+        if (emailInputEl) emailInputEl.value = "";
+        if (tgInputEl) tgInputEl.value = "";
+        if (frvInputEl) frvInputEl.value = "";
+
+        const savedCfg = data.settings || payload;
+        allContacts = [];
+        applySettings(savedCfg);
+        await loadRecipients();
+        renderExtraRecipients();
+        showToast("Settings and contact details saved");
       } catch (err) {
         showToast("Backend server is not running on port 8000.");
       }

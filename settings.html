@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=58" />
+  <link rel="stylesheet" href="css/style.css?v=60" />
   <meta name="theme-color" content="#2563EB" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icons/logo-mark.svg" />
@@ -149,7 +149,7 @@
 
           <div class="form-group">
             <label for="alertEmail">Alert email address</label>
-            <input class="input" id="alertEmail" type="email" placeholder="owner@example.com" required />
+            <input class="input" id="alertEmail" type="email" placeholder="owner@example.com" />
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
               <button type="button" id="testEmailBtn" class="btn btn-secondary btn-sm">Send test email</button>
             </div>
@@ -171,23 +171,11 @@
             </div>
           </div>
 
-          <div style="margin-bottom:14px;">
-            <button type="button" id="addRecipientBtn" class="btn btn-secondary btn-sm">
-              + Add recipient channel
-            </button>
-          </div>
-
-          <div id="addRecipientPanel" class="add-recipient-panel" aria-hidden="true">
-            <div style="font-size:0.82rem;font-weight:700;margin-bottom:8px;color:var(--text-primary);">Choose channel to add</div>
-            <div class="recipient-type-grid">
-              <button type="button" class="recipient-type-btn active" data-type="email">New Email address</button>
-              <button type="button" class="recipient-type-btn" data-type="telegram">New Telegram</button>
-              <button type="button" class="recipient-type-btn" data-type="frv">FRV filing</button>
-            </div>
-            <div class="recipient-input-row">
-              <input class="input" id="newRecipientInput" type="email" placeholder="backup@example.com" />
-              <button type="button" id="confirmAddRecipient" class="btn btn-primary btn-sm" style="height:38px;padding:0 16px;">Add</button>
-              <button type="button" id="cancelAddRecipient" class="btn btn-secondary btn-sm" style="height:38px;padding:0 14px;">Cancel</button>
+          <div class="form-group">
+            <label for="frvFilingInput">FRV Filing</label>
+            <input class="input" id="frvFilingInput" type="text" placeholder="e.g. filing@frv.vic.gov.au or FRV Station 1" />
+            <div style="margin-top:6px;font-size:0.78rem;color:var(--text-muted);">
+              Add Fire Rescue Victoria filing email or station contact. Include an email to receive automatic fire alerts.
             </div>
           </div>
 
@@ -219,17 +207,12 @@
         </div>
         <div class="recipient-toolbar">
           <input class="input" id="recipientSearchInput" type="search" placeholder="Search name, channel, or contact..." aria-label="Search contact details" />
-          <button type="button" id="openCrudAddBtn" class="btn btn-primary btn-sm" style="white-space:nowrap;height:38px;padding:0 14px;">+ Add contact</button>
         </div>
       </div>
 
       <div id="crudRecipientPanel" class="add-recipient-panel" aria-hidden="true" style="margin-top:0;margin-bottom:16px;">
-        <div id="crudPanelTitle" style="font-size:0.84rem;font-weight:700;margin-bottom:10px;color:var(--text-primary);">Add new contact</div>
+        <div id="crudPanelTitle" style="font-size:0.84rem;font-weight:700;margin-bottom:10px;color:var(--text-primary);">Edit contact details</div>
         <div class="crud-form-grid">
-          <div id="crudUserWrap" style="display:none;">
-            <label for="crudUserSelect" style="font-size:0.78rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px;">User</label>
-            <select class="select" id="crudUserSelect"></select>
-          </div>
           <div>
             <label for="crudChannelSelect" style="font-size:0.78rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px;">Channel</label>
             <select class="select" id="crudChannelSelect">
@@ -245,7 +228,7 @@
         </div>
         <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
           <button type="button" id="crudCancelBtn" class="btn btn-secondary btn-sm" style="height:36px;padding:0 14px;">Cancel</button>
-          <button type="button" id="crudSaveBtn" class="btn btn-primary btn-sm" style="height:36px;padding:0 16px;">Save contact</button>
+          <button type="button" id="crudSaveBtn" class="btn btn-primary btn-sm" style="height:36px;padding:0 16px;">Update contact</button>
         </div>
       </div>
 
@@ -277,6 +260,6 @@
     </footer>
   </main>
 
-  <script src="js/app.js?v=58"></script>
+  <script src="js/app.js?v=60"></script>
 </body>
 </html>
