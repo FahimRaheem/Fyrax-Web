@@ -2757,7 +2757,8 @@ html[data-theme="dark"] {
   background:
     radial-gradient(ellipse 680px 320px at 86% 20%, rgba(56, 189, 248, 0.28) 0%, transparent 70%),
     radial-gradient(ellipse 520px 300px at 12% 90%, rgba(37, 99, 235, 0.35) 0%, transparent 70%),
-    linear-gradient(125deg, #0B1224 0%, #13299A 54%, #0C4A6E 100%);
+    linear-gradient(125deg, rgba(11, 18, 36, 0.88) 0%, rgba(19, 41, 154, 0.80) 54%, rgba(12, 74, 110, 0.82) 100%),
+    url("../icons/hero-buildings.jpg") center / cover no-repeat;
   border-bottom: 1px solid rgba(147, 197, 253, 0.24);
   box-shadow: 0 14px 34px rgba(15, 23, 42, 0.14);
   color: #FFFFFF;
