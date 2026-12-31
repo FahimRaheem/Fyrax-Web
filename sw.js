@@ -1,15 +1,8 @@
-// Service worker to cache Fyrax files so it can install on mobile
-const CACHE_NAME = "fyrax-pwa-v62";
+// Service worker for fast instant loading (stale-while-revalidate) and PWA support
+const CACHE_NAME = "fyrax-pwa-v63";
 const APP_SHELL = [
-  "./",
   "./index.html",
-  "./register.html",
   "./dashboard.html",
-  "./readings.html",
-  "./alerts.html",
-  "./devices.html",
-  "./settings.html",
-  "./admin.html",
   "./css/style.css",
   "./js/app.js",
   "./manifest.json",
@@ -36,19 +29,27 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-// Network-first so normal refresh always shows latest updates; cache used offline
+// Stale-while-revalidate for same-origin static files; never intercept external API calls
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  const reqUrl = new URL(event.request.url);
+  if (reqUrl.origin !== self.location.origin) return;
+
   event.respondWith(
-    fetch(event.request)
-      .then((response) => {
-        if (response && response.status === 200 && response.type === "basic") {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-        }
-        return response;
+    caches.open(CACHE_NAME).then((cache) =>
+      cache.match(event.request).then((cached) => {
+        const networkFetch = fetch(event.request)
+          .then((response) => {
+            if (response && response.status === 200 && response.type === "basic") {
+              cache.put(event.request, response.clone());
+            }
+            return response;
+          })
+          .catch(() => cached || cache.match("./index.html"));
+
+        return cached || networkFetch;
       })
-      .catch(() => caches.match(event.request).then((cached) => cached || caches.match("./index.html")))
+    )
   );
 });
 
