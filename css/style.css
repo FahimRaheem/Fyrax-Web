@@ -2445,8 +2445,26 @@ html[data-theme="dark"] {
 }
 
 .dash-sec-trends {
-  background: linear-gradient(145deg, rgba(245, 243, 255, 0.70) 0%, rgba(255, 255, 255, 0.48) 100%);
-  border-color: rgba(196, 181, 253, 0.55);
+  background: linear-gradient(135deg, #EFF6FF 0%, #E0F2FE 52%, #DBEAFE 100%);
+  border-color: rgba(96, 165, 250, 0.50);
+}
+
+.dash-sec-trends .card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg, #FFFFFF 0%, #F0F9FF 62%, #E8F3FF 100%);
+  border-color: #BFDBFE;
+  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.08);
+}
+
+.dash-sec-trends .card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #2563EB, #0EA5E9, #38BDF8);
 }
 
 .dash-section-label {
@@ -2484,9 +2502,9 @@ html[data-theme="dark"] {
 .dash-sec-sensors .dash-section-dot { background: #0EA5E9; box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.18); }
 .dash-sec-sensors .dash-section-label::after { background: rgba(14, 165, 233, 0.22); }
 
-.dash-sec-trends .dash-section-label { color: #6D28D9; }
-.dash-sec-trends .dash-section-dot { background: #7C3AED; box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.18); }
-.dash-sec-trends .dash-section-label::after { background: rgba(124, 58, 237, 0.22); }
+.dash-sec-trends .dash-section-label { color: #1D4ED8; }
+.dash-sec-trends .dash-section-dot { background: #0EA5E9; box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.22); }
+.dash-sec-trends .dash-section-label::after { background: rgba(37, 99, 235, 0.22); }
 
 /* Dark mode support for dashboard section containers */
 [data-theme="dark"] .dash-section {
@@ -2502,12 +2520,16 @@ html[data-theme="dark"] {
   border-color: rgba(14, 165, 233, 0.28);
 }
 [data-theme="dark"] .dash-sec-trends {
-  background: rgba(91, 33, 182, 0.14);
-  border-color: rgba(139, 92, 246, 0.28);
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.18) 0%, rgba(14, 165, 233, 0.14) 100%);
+  border-color: rgba(56, 189, 248, 0.30);
+}
+[data-theme="dark"] .dash-sec-trends .card {
+  background: linear-gradient(145deg, rgba(30, 64, 175, 0.22) 0%, var(--surface) 100%);
+  border-color: rgba(96, 165, 250, 0.32);
 }
 [data-theme="dark"] .dash-sec-overview .dash-section-label { color: #93C5FD; }
 [data-theme="dark"] .dash-sec-sensors .dash-section-label { color: #7DD3FC; }
-[data-theme="dark"] .dash-sec-trends .dash-section-label { color: #C4B5FD; }
+[data-theme="dark"] .dash-sec-trends .dash-section-label { color: #7DD3FC; }
 
 @media (max-width: 600px) {
   .dash-section {
