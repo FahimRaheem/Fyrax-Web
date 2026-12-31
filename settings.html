@@ -119,6 +119,22 @@
             <span class="switch-slider"></span>
           </label>
         </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">In-app &amp; device notifications</div>
+            <div class="setting-desc">Show live alert banners and browser notifications while the app is open.</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+              <button type="button" id="enableAppNotifBtn" class="btn btn-secondary btn-sm">Enable notifications</button>
+              <button type="button" id="testAppNotifBtn" class="btn btn-secondary btn-sm">Test notification</button>
+            </div>
+            <div id="appNotifStatus" style="margin-top:6px;font-size:0.78rem;color:var(--text-muted);"></div>
+          </div>
+          <label class="switch" aria-label="Toggle in-app notifications">
+            <input type="checkbox" id="toggleAppNotif" checked />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
       </section>
 
       <!-- Recipient Details -->

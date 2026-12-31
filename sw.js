@@ -1,5 +1,5 @@
 // Service worker to cache Fyrax files so it can install on mobile
-const CACHE_NAME = "fyrax-pwa-v28";
+const CACHE_NAME = "fyrax-pwa-v31";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -50,6 +50,24 @@ self.addEventListener("fetch", (event) => {
           return response;
         })
         .catch(() => caches.match("./index.html"));
+    })
+  );
+});
+
+// Open alerts page when a Fyrax notification is tapped
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) || "./alerts.html";
+  event.waitUntil(
+    clients.matchAll({ type: "window", includeUncontrolled: true }).then((windowClients) => {
+      for (const client of windowClients) {
+        if (client.url.includes("alerts.html") && "focus" in client) {
+          return client.focus();
+        }
+      }
+      if (clients.openWindow) {
+        return clients.openWindow(targetUrl);
+      }
     })
   );
 });

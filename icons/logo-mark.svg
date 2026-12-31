@@ -1,20 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
     <linearGradient id="fyraxBg" x1="0%" y1="15%" x2="100%" y2="85%">
-      <stop offset="0%" stop-color="#13299A" />
-      <stop offset="62%" stop-color="#214FD1" />
-      <stop offset="100%" stop-color="#0EA5E9" />
+      <stop offset="0%" stop-color="#1E1B6B" />
+      <stop offset="55%" stop-color="#0D3F9C" />
+      <stop offset="100%" stop-color="#0089C7" />
     </linearGradient>
   </defs>
   <!-- Edge-to-edge rounded icon with no outer white margin -->
   <rect x="0" y="0" width="512" height="512" rx="88" fill="url(#fyraxBg)" />
-  <!-- Top chevron (largest) -->
-  <polyline points="104,284 256,132 408,284" fill="none" stroke="#FFFFFF" stroke-width="34" stroke-linecap="butt" stroke-linejoin="round" />
-  <!-- Middle chevron (medium) -->
-  <polyline points="164,344 256,252 348,344" fill="none" stroke="#FFFFFF" stroke-width="30" stroke-linecap="butt" stroke-linejoin="round" />
-  <!-- Bottom chevron (smallest) -->
-  <polyline points="212,394 256,350 300,394" fill="none" stroke="#FFFFFF" stroke-width="24" stroke-linecap="butt" stroke-linejoin="round" />
+  <!-- Top chevron (largest, rounded caps) -->
+  <polyline points="112,286 256,164 400,286" fill="none" stroke="#FFFFFF" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Middle chevron (medium, rounded caps) -->
+  <polyline points="168,342 256,266 344,342" fill="none" stroke="#FFFFFF" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Bottom chevron (smallest, rounded caps) -->
+  <polyline points="212,390 256,352 300,390" fill="none" stroke="#FFFFFF" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" />
   <!-- Circular Fx badge -->
-  <circle cx="386" cy="126" r="40" fill="none" stroke="#FFFFFF" stroke-width="6" />
-  <text x="386" y="140" text-anchor="middle" fill="#FFFFFF" font-family="Manrope, 'Segoe UI', Arial, sans-serif" font-size="40" font-weight="600" letter-spacing="-1">Fx</text>
+  <circle cx="384" cy="144" r="40" fill="none" stroke="#FFFFFF" stroke-width="5.5" />
+  <text x="384" y="158" text-anchor="middle" fill="#FFFFFF" font-family="Manrope, 'Segoe UI', Arial, sans-serif" font-size="38" font-weight="600" letter-spacing="-1">Fx</text>
 </svg>

@@ -868,11 +868,29 @@
     const cancelBtn = document.getElementById("cancelAddDeviceBtn");
     const formCard = document.getElementById("addDeviceCard");
     const form = document.getElementById("addDeviceForm");
+    const ownerField = document.getElementById("devOwnerField");
+    const ownerSelect = document.getElementById("devOwnerSelect");
+    let keepFormOpen = false;
 
-    // Admin only views devices added by users; regular users can add unlimited devices
+    // Show user selector dropdown when logged in as admin
+    async function loadOwnerOptions() {
+      if (role !== "admin" || !ownerField || !ownerSelect) return;
+      ownerField.style.display = "block";
+      ownerSelect.required = true;
+      try {
+        const res = await fetch(`${API_BASE}/api/admin/users`, {
+          headers: { "X-Session-Token": token }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        const users = data.users || [];
+        ownerSelect.innerHTML = `<option value="">Choose a registered user...</option>` +
+          users.map((u) => `<option value="${u.email}">${u.full_name} (${u.email})</option>`).join("");
+      } catch (err) {}
+    }
+
     if (role === "admin") {
-      if (openBtn) openBtn.style.display = "none";
-      if (formCard) formCard.style.display = "none";
+      loadOwnerOptions();
     }
 
     // Toggle Add Device form card
@@ -881,8 +899,8 @@
         const isHidden = formCard.style.display === "none";
         formCard.style.display = isHidden ? "block" : "none";
         if (isHidden) {
-          const codeInput = document.getElementById("devCode");
-          if (codeInput) codeInput.focus();
+          const focusTarget = (role === "admin" && ownerSelect) ? ownerSelect : document.getElementById("devCode");
+          if (focusTarget) focusTarget.focus();
         }
       });
     }
@@ -898,9 +916,7 @@
     // Render compact single-row table for matched devices
     function renderDevicesTable(list) {
       if (allDevices.length === 0) {
-        const emptyMsg = role === "admin"
-          ? "No devices have been added by users yet."
-          : "Click <strong>+ Add Device</strong> above to link the first ESP32 node.";
+        const emptyMsg = "Click <strong>+ Add Device</strong> above to link the first ESP32 node.";
         grid.innerHTML = `<article class="card" style="grid-column:1 / -1;text-align:center;padding:34px 20px;"><h2 class="card-title">No devices connected</h2><p class="card-caption" style="margin-top:6px;">${emptyMsg}</p></article>`;
         return;
       }
@@ -980,10 +996,22 @@
       }
     }
 
+    // Track whether Save & Add Another was clicked
+    const saveAnotherBtn = document.getElementById("saveAddAnotherBtn");
+    const saveBtn = document.getElementById("saveDeviceBtn");
+    if (saveAnotherBtn) saveAnotherBtn.addEventListener("click", () => { keepFormOpen = true; });
+    if (saveBtn) saveBtn.addEventListener("click", () => { keepFormOpen = false; });
+
     // Submit new ESP32 device and show generated API token
     if (form) {
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
+        const selectedOwner = (role === "admin" && ownerSelect) ? ownerSelect.value.trim() : myEmail;
+        if (role === "admin" && !selectedOwner) {
+          showToast("Please select a user first.");
+          if (ownerSelect) ownerSelect.focus();
+          return;
+        }
         const payload = {
           device_code: document.getElementById("devCode").value.trim().toUpperCase(),
           device_name: document.getElementById("devName").value.trim(),
@@ -991,7 +1019,7 @@
           suburb: document.getElementById("devSuburb").value.trim(),
           state: document.getElementById("devState").value,
           postcode: document.getElementById("devPostcode").value.trim(),
-          owner_email: myEmail
+          owner_email: selectedOwner
         };
 
         try {
@@ -1009,17 +1037,24 @@
             return;
           }
 
-          form.reset();
-          if (formCard) formCard.style.display = "none";
+          if (keepFormOpen) {
+            document.getElementById("devCode").value = "";
+            document.getElementById("devName").value = "";
+            document.getElementById("devCode").focus();
+          } else {
+            form.reset();
+            if (formCard) formCard.style.display = "none";
+          }
           showSuccessPopup(
             "Device Added!",
-            `Save this API token for <strong>${data.device_code}</strong> in the ESP32 code:<br/><br/><code class="mono" style="word-break:break-all;font-size:0.82rem;background:var(--surface-alt);color:var(--text-primary);padding:6px 10px;border-radius:8px;display:inline-block;">${data.api_token}</code>`,
-            "Done",
+            `Assigned to <strong>${data.owner_name || selectedOwner}</strong>.<br/>Save this API token for <strong>${data.device_code}</strong> in the ESP32 code:<br/><br/><code class="mono" style="word-break:break-all;font-size:0.82rem;background:var(--surface-alt);color:var(--text-primary);padding:6px 10px;border-radius:8px;display:inline-block;">${data.api_token}</code>`,
+            keepFormOpen ? "Add Next Device" : "Done",
             ""
           );
+          keepFormOpen = false;
           loadDevices();
         } catch (err) {
-          showToast("Backend server is not running on port 8000.");
+          showToast("Backend server is not running.");
         }
       });
     }
@@ -1753,10 +1788,188 @@
     initDevices();
     initSettings();
     initAdmin();
+    initLiveNotifications();
 
     // Register Service Worker for PWA installability (HTTP/HTTPS only)
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
   });
+
+  /* ------------------------------------------------------------------------
+     12. Live In-App & Browser/PWA Alert Notifications
+     ------------------------------------------------------------------------ */
+  const APP_NOTIF_KEY = "fyrax-app-notif-enabled";
+  const LAST_ALERT_ID_KEY = "fyrax-last-alert-id";
+
+  function isAppNotifEnabled() {
+    return localStorage.getItem(APP_NOTIF_KEY) !== "0";
+  }
+
+  function playAlertBeep(riskLevel) {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = riskLevel === "High" ? 880 : 620;
+      gain.gain.value = 0.08;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      setTimeout(() => {
+        osc.stop();
+        ctx.close();
+      }, 260);
+    } catch (e) {}
+  }
+
+  function showInAppAlertBanner(alertItem) {
+    const oldBanner = document.querySelector(".fyrax-alert-banner");
+    if (oldBanner) oldBanner.remove();
+
+    const risk = String(alertItem.risk_level || "High");
+    const riskClass = risk === "Medium" ? "risk-medium" : risk === "Low" ? "risk-low" : "";
+    const banner = document.createElement("div");
+    banner.className = `fyrax-alert-banner ${riskClass}`;
+    banner.setAttribute("role", "alert");
+    banner.innerHTML = `
+      <div class="fyrax-alert-banner-body">
+        <div class="fyrax-alert-banner-title">${risk} Fire Risk — ${alertItem.device_name || "Fyrax Device"}</div>
+        <div class="fyrax-alert-banner-desc">${alertItem.reason || "New fire risk alert detected."}</div>
+      </div>
+      <div class="fyrax-alert-banner-actions">
+        <a class="fyrax-alert-banner-link" href="alerts.html">View</a>
+        <button type="button" class="fyrax-alert-banner-close" aria-label="Close alert">&times;</button>
+      </div>
+    `;
+    banner.querySelector(".fyrax-alert-banner-close").addEventListener("click", () => banner.remove());
+    document.body.appendChild(banner);
+    setTimeout(() => { if (banner.parentNode) banner.remove(); }, 9000);
+  }
+
+  async function showDeviceNotification(alertItem) {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    const title = `Fyrax ${alertItem.risk_level || "High"} Fire Alert`;
+    const options = {
+      body: `${alertItem.device_name || "Device"}: ${alertItem.reason || "Check Alerts page."}`,
+      icon: "./icons/logo-mark.svg",
+      badge: "./icons/logo-mark.svg",
+      tag: `fyrax-alert-${alertItem.id || "test"}`,
+      data: { url: "./alerts.html" }
+    };
+    try {
+      if ("serviceWorker" in navigator) {
+        const reg = await navigator.serviceWorker.ready;
+        if (reg && reg.showNotification) {
+          await reg.showNotification(title, options);
+          return;
+        }
+      }
+      new Notification(title, options);
+    } catch (e) {}
+  }
+
+  function triggerAppAlert(alertItem) {
+    showInAppAlertBanner(alertItem);
+    if (alertItem.risk_level === "High" || alertItem.risk_level === "Medium") {
+      playAlertBeep(alertItem.risk_level);
+    }
+    showDeviceNotification(alertItem);
+  }
+
+  function initLiveNotifications() {
+    // Wire Settings controls when on settings.html
+    const toggleEl = document.getElementById("toggleAppNotif");
+    const enableBtn = document.getElementById("enableAppNotifBtn");
+    const testBtn = document.getElementById("testAppNotifBtn");
+    const statusEl = document.getElementById("appNotifStatus");
+
+    function updateNotifStatus() {
+      if (!statusEl) return;
+      if (!("Notification" in window)) {
+        statusEl.textContent = "In-app banners are active. Browser popups are not supported on this device.";
+        return;
+      }
+      if (Notification.permission === "granted") {
+        statusEl.textContent = isAppNotifEnabled() ? "App & device notifications are enabled." : "Notifications are paused.";
+      } else if (Notification.permission === "denied") {
+        statusEl.textContent = "Device popups are blocked in browser settings. In-app banners still work.";
+      } else {
+        statusEl.textContent = "Click Enable notifications to allow phone/PC alert popups.";
+      }
+    }
+
+    if (toggleEl) {
+      toggleEl.checked = isAppNotifEnabled();
+      toggleEl.addEventListener("change", () => {
+        localStorage.setItem(APP_NOTIF_KEY, toggleEl.checked ? "1" : "0");
+        updateNotifStatus();
+        showToast(toggleEl.checked ? "In-app notifications enabled" : "In-app notifications paused");
+      });
+    }
+
+    if (enableBtn) {
+      enableBtn.addEventListener("click", async () => {
+        if (!("Notification" in window)) {
+          showToast("This browser does not support device popups.");
+          return;
+        }
+        const perm = await Notification.requestPermission();
+        localStorage.setItem(APP_NOTIF_KEY, "1");
+        if (toggleEl) toggleEl.checked = true;
+        updateNotifStatus();
+        showToast(perm === "granted" ? "Notifications enabled!" : "Permission not granted.");
+      });
+    }
+
+    if (testBtn) {
+      testBtn.addEventListener("click", () => {
+        triggerAppAlert({
+          id: `test-${Date.now()}`,
+          risk_level: "High",
+          device_name: "Fyrax Alert Check",
+          reason: "Live in-app banner, sound, and device notification are working."
+        });
+      });
+    }
+
+    updateNotifStatus();
+
+    // Poll backend alerts only on signed-in pages
+    const token = localStorage.getItem("fyrax-token") || "";
+    const isAuthPage = /(^|\/)(index|register)\.html$/i.test(window.location.pathname) || window.location.pathname.endsWith("/");
+    if (!token || isAuthPage) return;
+
+    async function checkForNewAlerts() {
+      if (!isAppNotifEnabled()) return;
+      try {
+        const res = await fetch(`${API_BASE}/api/alerts?limit=5`, {
+          headers: { "X-Session-Token": token }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        const items = data.alerts || [];
+        if (items.length === 0) return;
+
+        const latest = items[0];
+        const latestId = Number(latest.id);
+        const savedRaw = localStorage.getItem(LAST_ALERT_ID_KEY);
+        if (!savedRaw) {
+          localStorage.setItem(LAST_ALERT_ID_KEY, String(latestId));
+          return;
+        }
+        const lastSeenId = Number(savedRaw);
+        if (latestId > lastSeenId) {
+          localStorage.setItem(LAST_ALERT_ID_KEY, String(latestId));
+          triggerAppAlert(latest);
+        }
+      } catch (e) {}
+    }
+
+    checkForNewAlerts();
+    setInterval(checkForNewAlerts, 8000);
+  }
 })();

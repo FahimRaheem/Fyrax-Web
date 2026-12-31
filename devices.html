@@ -79,6 +79,12 @@
       </div>
 
       <form id="addDeviceForm" class="form-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;">
+        <div class="field" id="devOwnerField" style="grid-column:1 / -1;display:none;">
+          <label for="devOwnerSelect">Select user (owner)</label>
+          <select class="input" id="devOwnerSelect">
+            <option value="">Choose a registered user...</option>
+          </select>
+        </div>
         <div class="field">
           <label for="devCode">Device code</label>
           <input class="input mono" type="text" id="devCode" placeholder="ESP32-VIC-02" required />
@@ -112,9 +118,10 @@
           <label for="devPostcode">Postcode</label>
           <input class="input mono" type="text" id="devPostcode" maxlength="4" pattern="[0-9]{4}" placeholder="3000" required />
         </div>
-        <div style="grid-column:1 / -1;display:flex;gap:10px;justify-content:flex-end;margin-top:4px;">
+        <div style="grid-column:1 / -1;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px;">
           <button type="button" class="btn btn-secondary" id="cancelAddDeviceBtn">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save Device</button>
+          <button type="submit" class="btn btn-secondary" id="saveAddAnotherBtn">Save &amp; Add Another</button>
+          <button type="submit" class="btn btn-primary" id="saveDeviceBtn">Save Device</button>
         </div>
       </form>
     </section>
