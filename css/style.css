@@ -2769,8 +2769,10 @@ html[data-theme="dark"] {
   position: absolute;
   inset: 0;
   background: url("../icons/pexels-kevin-yang-538938021-35325852.jpg") center 62% / cover no-repeat;
-  opacity: 0.30;
+  opacity: 0.34;
   mix-blend-mode: luminosity;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.25) 38%, rgba(0, 0, 0, 0.95) 78%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.25) 38%, rgba(0, 0, 0, 0.95) 78%, #000 100%);
   pointer-events: none;
   z-index: 0;
 }
@@ -2780,11 +2782,8 @@ html[data-theme="dark"] {
   z-index: 1;
   max-width: 1320px;
   margin: 0 auto;
-  padding: 40px 24px;
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.85fr);
-  align-items: center;
-  gap: 28px;
+  padding: 52px 24px;
+  display: block;
 }
 
 .dash-hero-content {
