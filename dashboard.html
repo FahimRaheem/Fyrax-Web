@@ -82,6 +82,76 @@
           <a class="dash-hero-link" href="readings.html">Live Readings <span aria-hidden="true">&rarr;</span></a>
         </div>
       </div>
+
+      <div class="dash-hero-visual" aria-hidden="true">
+        <svg class="dash-hero-art" viewBox="0 0 380 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="fyraxGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.35"/>
+              <stop offset="70%" stop-color="#2563EB" stop-opacity="0.10"/>
+              <stop offset="100%" stop-color="#0B1224" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="fyraxShieldGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.95"/>
+              <stop offset="55%" stop-color="#2563EB" stop-opacity="0.90"/>
+              <stop offset="100%" stop-color="#1E1B6B" stop-opacity="0.95"/>
+            </linearGradient>
+            <linearGradient id="fyraxCityGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.32"/>
+              <stop offset="100%" stop-color="#1E3A8A" stop-opacity="0.06"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Ambient glow & radar rings -->
+          <circle cx="195" cy="115" r="108" fill="url(#fyraxGlow)"/>
+          <circle cx="195" cy="115" r="92" stroke="#7DD3FC" stroke-opacity="0.16" stroke-dasharray="4 6"/>
+          <circle cx="195" cy="115" r="68" stroke="#38BDF8" stroke-opacity="0.24"/>
+          <circle cx="195" cy="115" r="44" stroke="#93C5FD" stroke-opacity="0.22"/>
+
+          <!-- Minimal modern skyline silhouette -->
+          <g fill="url(#fyraxCityGrad)" stroke="#93C5FD" stroke-opacity="0.18">
+            <rect x="64" y="138" width="28" height="72" rx="4"/>
+            <rect x="98" y="114" width="34" height="96" rx="4"/>
+            <rect x="256" y="108" width="36" height="102" rx="4"/>
+            <rect x="298" y="134" width="28" height="76" rx="4"/>
+          </g>
+          <!-- Building window lights -->
+          <g fill="#BAE6FD" fill-opacity="0.45">
+            <rect x="106" y="126" width="6" height="4" rx="1"/><rect x="118" y="126" width="6" height="4" rx="1"/>
+            <rect x="106" y="138" width="6" height="4" rx="1"/><rect x="118" y="138" width="6" height="4" rx="1"/>
+            <rect x="264" y="122" width="6" height="4" rx="1"/><rect x="276" y="122" width="6" height="4" rx="1"/>
+            <rect x="264" y="134" width="6" height="4" rx="1"/><rect x="276" y="134" width="6" height="4" rx="1"/>
+            <rect x="72" y="150" width="5" height="4" rx="1"/><rect x="306" y="148" width="5" height="4" rx="1"/>
+          </g>
+
+          <!-- Connector beams to sensor nodes -->
+          <path d="M195 115 L92 60" stroke="#7DD3FC" stroke-opacity="0.35" stroke-width="1.2" stroke-dasharray="3 4"/>
+          <path d="M195 115 L302 58" stroke="#7DD3FC" stroke-opacity="0.35" stroke-width="1.2" stroke-dasharray="3 4"/>
+          <path d="M195 115 L84 182" stroke="#7DD3FC" stroke-opacity="0.32" stroke-width="1.2" stroke-dasharray="3 4"/>
+          <path d="M195 115 L304 184" stroke="#7DD3FC" stroke-opacity="0.32" stroke-width="1.2" stroke-dasharray="3 4"/>
+
+          <!-- Center glowing protection shield -->
+          <path d="M195 58 L236 75 V114 C236 142 218 164 195 174 C172 164 154 142 154 114 V75 L195 58Z"
+                fill="url(#fyraxShieldGrad)" stroke="#E0F2FE" stroke-opacity="0.65" stroke-width="1.8"/>
+          <path d="M195 68 L227 81 V112 C227 134 213 152 195 161 C177 152 163 134 163 112 V81 L195 68Z"
+                fill="#0B1224" fill-opacity="0.28"/>
+          <!-- Fyrax-style ascending chevrons inside shield -->
+          <path d="M174 116 L195 96 L216 116" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M180 128 L195 113 L210 128" stroke="#BAE6FD" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M186 139 L195 130 L204 139" stroke="#38BDF8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <!-- Corner floating status dots -->
+          <circle cx="92" cy="60" r="4" fill="#FBBF24"/>
+          <circle cx="302" cy="58" r="4" fill="#38BDF8"/>
+          <circle cx="84" cy="182" r="4" fill="#34D399"/>
+          <circle cx="304" cy="184" r="4" fill="#F43F5E"/>
+        </svg>
+
+        <div class="hero-float-chip chip-tl"><span class="dot amber"></span>DHT22 · Temp</div>
+        <div class="hero-float-chip chip-tr"><span class="dot cyan"></span>MQ-2 · Smoke</div>
+        <div class="hero-float-chip chip-bl"><span class="dot green"></span>24/7 Protected</div>
+        <div class="hero-float-chip chip-br"><span class="dot rose"></span>IR Flame</div>
+      </div>
     </div>
   </section>
 
