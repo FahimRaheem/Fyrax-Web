@@ -1730,6 +1730,17 @@
       });
     }
 
+    // Hide Welcome Fyrax launch splash after a brief loading animation
+    const splash = document.getElementById("fyraxSplash");
+    if (splash) {
+      if (sessionStorage.getItem("fyrax-splash-shown") === "1") {
+        splash.classList.add("hidden");
+      } else {
+        sessionStorage.setItem("fyrax-splash-shown", "1");
+        setTimeout(() => splash.classList.add("hidden"), 1100);
+      }
+    }
+
     // Boot page-specific controllers
     initAuth();
     initDashboard();

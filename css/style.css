@@ -2578,3 +2578,51 @@ html[data-theme="dark"] {
 .field-error:empty {
   display: none;
 }
+
+/* App launch splash screen with Welcome Fyrax text and spinner */
+.fyrax-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: linear-gradient(145deg, #0B1224 0%, #13299A 58%, #0C4A6E 100%);
+  color: #FFFFFF;
+  transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+
+.fyrax-splash.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.fyrax-splash-logo {
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  box-shadow: 0 14px 36px rgba(14, 165, 233, 0.35);
+}
+
+.fyrax-splash-title {
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+}
+
+.fyrax-splash-spinner {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.25);
+  border-top-color: #38BDF8;
+  animation: fyraxSpin 0.8s linear infinite;
+}
+
+@keyframes fyraxSpin {
+  to { transform: rotate(360deg); }
+}
