@@ -1925,15 +1925,35 @@
       });
     }
 
-    if (testBtn) {
-      testBtn.addEventListener("click", () => {
-        triggerAppAlert({
-          id: `test-${Date.now()}`,
-          risk_level: "High",
-          device_name: "Fyrax Alert Check",
-          reason: "Live in-app banner, sound, and device notification are working."
-        });
+    const isAdminUser = (localStorage.getItem("fyrax-role") || "user").toLowerCase() === "admin";
+    const adminTestBtn = document.getElementById("adminTestNotifBtn");
+
+    // Restrict test notification buttons strictly to admin accounts
+    if (!isAdminUser) {
+      document.querySelectorAll('[data-admin-only="true"]').forEach((el) => {
+        el.style.display = "none";
       });
+    }
+
+    async function runAdminTestNotification() {
+      if (!isAdminUser) return;
+      if ("Notification" in window && Notification.permission === "default") {
+        await Notification.requestPermission();
+      }
+      triggerAppAlert({
+        id: `test-${Date.now()}`,
+        risk_level: "High",
+        device_name: "Fyrax Alert Check",
+        reason: "Live mobile & web notification test succeeded."
+      });
+      updateNotifStatus();
+    }
+
+    if (testBtn && isAdminUser) {
+      testBtn.addEventListener("click", runAdminTestNotification);
+    }
+    if (adminTestBtn && isAdminUser) {
+      adminTestBtn.addEventListener("click", runAdminTestNotification);
     }
 
     updateNotifStatus();
