@@ -1692,14 +1692,16 @@ tbody tr:hover {
 }
 
 .recipient-remove-btn {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  border: 1px solid var(--border-strong);
+  width: auto;
+  height: auto;
+  padding: 5px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(220, 38, 38, 0.32);
   background: var(--surface);
-  color: var(--text-muted);
-  font-size: 1rem;
-  line-height: 1;
+  color: #B91C1C;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.2;
   display: inline-flex;
   align-items: center;
   justify-content: center;
