@@ -3179,3 +3179,30 @@ html[data-theme="dark"] {
     grid-template-columns: 1fr;
   }
 }
+
+/* Fully blue Admin Console KPI cards */
+.card.kpi-card.kpi-solid-blue {
+  background: linear-gradient(135deg, #0B1B4F 0%, #1D4ED8 58%, #0284C7 100%);
+  border: 1px solid rgba(125, 211, 252, 0.32);
+  box-shadow: 0 12px 28px rgba(11, 27, 79, 0.22);
+  color: #FFFFFF;
+}
+
+.card.kpi-card.kpi-solid-blue .kpi-label {
+  color: rgba(224, 242, 254, 0.90);
+}
+
+.card.kpi-card.kpi-solid-blue .kpi-value {
+  color: #FFFFFF;
+}
+
+.card.kpi-card.kpi-solid-blue .icon-box {
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #FFFFFF;
+}
+
+.card.kpi-card.kpi-solid-blue:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 34px rgba(14, 165, 233, 0.28);
+}
