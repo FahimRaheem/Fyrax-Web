@@ -735,6 +735,60 @@
       setCard("flame", flame ? "Detected" : "None", "", flame ? "Active IR" : "Safe", fLvl, recent.map((r) => r.flame_detected ? 1 : 0));
     }
 
+    const offlineBanner = document.getElementById("readingsOfflineBanner");
+    const offlineText = document.getElementById("readingsOfflineText");
+    const retryBtn = document.getElementById("retryReadingsBtn");
+    const userKey = (localStorage.getItem("fyrax-user-email") || "guest").toLowerCase();
+    const READINGS_CACHE_KEY = `fyrax-cached-readings:${userKey}`;
+
+    function saveCachedReadings(rows) {
+      try {
+        localStorage.setItem(READINGS_CACHE_KEY, JSON.stringify({
+          savedAt: new Date().toISOString(),
+          readings: rows.slice(0, 120)
+        }));
+      } catch (e) {}
+    }
+
+    function loadCachedReadings() {
+      try {
+        const raw = localStorage.getItem(READINGS_CACHE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.readings)) return parsed;
+      } catch (e) {}
+      return null;
+    }
+
+    function setOfflineBanner(isOffline, savedAt, customReason) {
+      if (!offlineBanner) return;
+      if (!isOffline) {
+        offlineBanner.style.display = "none";
+        return;
+      }
+      offlineBanner.style.display = "flex";
+      if (offlineText) {
+        const timeText = savedAt ? ` from ${formatTimestamp(savedAt)}` : "";
+        offlineText.textContent = customReason
+          ? `${customReason} Showing last synced readings${timeText}. Retrying automatically...`
+          : `Offline / server unreachable — showing last synced readings${timeText}. Retrying automatically...`;
+      }
+    }
+
+    function applyOfflineFallback(reason) {
+      const cached = loadCachedReadings();
+      if (cached && cached.readings.length > 0) {
+        liveRows = cached.readings;
+        syncDeviceDropdown(liveRows);
+        updateLiveSensorsPanel(liveRows);
+        draw(activeRange);
+        setOfflineBanner(true, cached.savedAt, reason);
+      } else {
+        setOfflineBanner(true, "", reason);
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:26px;">Connection unavailable and no cached readings saved yet. Retrying automatically...</td></tr>`;
+      }
+    }
+
     async function loadReadings() {
       try {
         const res = await fetch(`${API_BASE}/api/readings?limit=200`, {
@@ -742,17 +796,31 @@
         });
         const data = await res.json();
         if (!res.ok) {
-          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:26px;">${data.detail || "Could not load readings."}</td></tr>`;
+          applyOfflineFallback(data.detail || "Server error —");
           return;
         }
         liveRows = data.readings || [];
+        saveCachedReadings(liveRows);
+        setOfflineBanner(false);
         syncDeviceDropdown(liveRows);
         updateLiveSensorsPanel(liveRows);
         draw(activeRange);
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:26px;">Backend server is not running on port 8000.</td></tr>`;
+        applyOfflineFallback("");
       }
     }
+
+    if (retryBtn) {
+      retryBtn.addEventListener("click", () => {
+        showToast("Checking server connection...");
+        loadReadings();
+      });
+    }
+
+    window.addEventListener("online", () => {
+      showToast("Back online — syncing live readings");
+      loadReadings();
+    });
 
     if (deviceSelect) {
       deviceSelect.addEventListener("change", () => {

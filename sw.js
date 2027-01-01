@@ -1,5 +1,5 @@
 // Service worker for fast instant loading (stale-while-revalidate) and PWA support
-const CACHE_NAME = "fyrax-pwa-v67";
+const CACHE_NAME = "fyrax-pwa-v68";
 const APP_SHELL = [
   "./index.html",
   "./dashboard.html",
