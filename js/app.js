@@ -1919,7 +1919,7 @@
           localStorage.setItem("fyrax-role", accountRole);
           localStorage.setItem("fyrax-user-email", email);
           localStorage.setItem("fyrax-user-name", data.full_name || "");
-          window.location.href = selectedRole === "admin" ? "admin.html" : "dashboard.html";
+          window.location.href = accountRole === "admin" ? "admin.html" : "dashboard.html";
         } catch (err) {
           showToast("Backend server is not running on port 8000.");
         }
