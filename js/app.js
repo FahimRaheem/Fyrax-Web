@@ -564,9 +564,66 @@
     if (!tbody || !filterGroup) return;
 
     const token = localStorage.getItem("fyrax-token") || "";
+    const deviceSelect = document.getElementById("readingsDeviceSelect");
+    const liveBadge = document.getElementById("liveDeviceBadge");
     let liveRows = [];
+    let activeRange = "today";
+    let selectedDeviceCode = "auto";
+
+    // Priority score so a burning/high-risk device always stays on top in Auto mode
+    function getReadingPriority(r) {
+      const riskWeight = r.flame_detected ? 300
+        : r.risk_level === "High" ? 200
+        : r.risk_level === "Medium" ? 100
+        : 0;
+      return riskWeight + Number(r.risk_score ?? 0);
+    }
+
+    // Pick either the user-chosen device or the highest-risk device from each device's latest reading
+    function pickFocusedReading(rows, deviceCode) {
+      if (!rows || rows.length === 0) return null;
+      if (deviceCode && deviceCode !== "auto") {
+        return rows.find((r) => r.device_code === deviceCode) || null;
+      }
+      const latestByDevice = new Map();
+      for (const r of rows) {
+        const key = r.device_code || r.device_name || "default";
+        if (!latestByDevice.has(key)) {
+          latestByDevice.set(key, r);
+        }
+      }
+      let best = null;
+      for (const item of latestByDevice.values()) {
+        if (!best || getReadingPriority(item) > getReadingPriority(best)) {
+          best = item;
+        }
+      }
+      return best;
+    }
+
+    // Populate the device dropdown with all devices seen in readings
+    function syncDeviceDropdown(rows) {
+      if (!deviceSelect) return;
+      const seen = new Map();
+      for (const r of rows) {
+        if (r.device_code && !seen.has(r.device_code)) {
+          seen.set(r.device_code, r.device_name || r.device_code);
+        }
+      }
+      const options = [`<option value="auto">Auto (Highest Risk Device)</option>`];
+      for (const [code, name] of seen.entries()) {
+        const sel = code === selectedDeviceCode ? " selected" : "";
+        options.push(`<option value="${code}"${sel}>${name} (${code})</option>`);
+      }
+      deviceSelect.innerHTML = options.join("");
+      if (selectedDeviceCode !== "auto" && !seen.has(selectedDeviceCode)) {
+        selectedDeviceCode = "auto";
+      }
+      deviceSelect.value = selectedDeviceCode;
+    }
 
     function draw(range) {
+      activeRange = range;
       const now = Date.now();
       const maxAgeMs =
         range === "today" ? 24 * 60 * 60 * 1000
@@ -574,6 +631,7 @@
         : 30 * 24 * 60 * 60 * 1000;
 
       const filtered = liveRows.filter((r) => {
+        if (selectedDeviceCode !== "auto" && r.device_code !== selectedDeviceCode) return false;
         const dt = new Date(r.recorded_at.endsWith("Z") ? r.recorded_at : `${r.recorded_at}Z`);
         return !Number.isNaN(dt.getTime()) && (now - dt.getTime()) <= maxAgeMs;
       });
@@ -597,8 +655,14 @@
     }
 
     function updateLiveSensorsPanel(rows) {
-      if (!rows || rows.length === 0) return;
-      const latest = rows[0];
+      const latest = pickFocusedReading(rows, selectedDeviceCode);
+      if (!latest) {
+        if (liveBadge) {
+          liveBadge.className = "risk-pill risk-low";
+          liveBadge.textContent = "Waiting for device data...";
+        }
+        return;
+      }
       const temp = Number(latest.temperature ?? 0);
       const hum = Number(latest.humidity ?? 0);
       const smoke = Number(latest.smoke_ppm ?? 0);
@@ -606,6 +670,13 @@
       const risk = latest.risk_level || "Low";
       const score = Number(latest.risk_score ?? (risk === "High" ? 85 : risk === "Medium" ? 55 : 18));
       const color = risk === "High" ? "var(--risk-high)" : risk === "Medium" ? "var(--risk-med)" : "var(--risk-low)";
+
+      if (liveBadge) {
+        const badgeCls = (risk === "High" || flame) ? "risk-high" : risk === "Medium" ? "risk-med" : "risk-low";
+        const modeTag = selectedDeviceCode === "auto" && (risk === "High" || flame) ? "ALERT · " : "Showing: ";
+        liveBadge.className = `risk-pill ${badgeCls}`;
+        liveBadge.textContent = `${modeTag}${latest.device_name || "Device"} (${latest.device_code || ""})`;
+      }
 
       const arcLen = 251.33;
       const gaugeFill = document.getElementById("gaugeFill");
@@ -626,17 +697,20 @@
         gaugeLabel.style.color = color;
       }
       if (gaugeReason) {
+        const deviceLabel = latest.device_name ? `[${latest.device_name}] ` : "";
         const msg = flame
-          ? `Flame detected with ${Math.round(smoke)} ppm smoke and ${temp.toFixed(1)}°C heat.`
+          ? `${deviceLabel}Flame detected with ${Math.round(smoke)} ppm smoke and ${temp.toFixed(1)}°C heat.`
           : risk === "High"
-            ? `High smoke (${Math.round(smoke)} ppm) and elevated temperature (${temp.toFixed(1)}°C).`
+            ? `${deviceLabel}High smoke (${Math.round(smoke)} ppm) and elevated temperature (${temp.toFixed(1)}°C).`
             : risk === "Medium"
-              ? `Elevated sensor reading detected (${Math.round(smoke)} ppm smoke, ${temp.toFixed(1)}°C).`
-              : "Temperature, humidity and smoke are within normal room limits. No flame detected.";
+              ? `${deviceLabel}Elevated sensor reading detected (${Math.round(smoke)} ppm smoke, ${temp.toFixed(1)}°C).`
+              : `${deviceLabel}Temperature, humidity and smoke are within normal room limits. No flame detected.`;
         gaugeReason.innerHTML = `<strong>Why:</strong> ${msg}`;
       }
 
-      const recent = rows.slice(0, 7).reverse();
+      // Build sparklines strictly from the focused device's own recent readings
+      const deviceRows = rows.filter((r) => r.device_code === latest.device_code);
+      const recent = (deviceRows.length ? deviceRows : rows).slice(0, 7).reverse();
       const colorFor = (lvl) => lvl === "high" ? "#EB3B33" : lvl === "medium" ? "#F39A0B" : "#17B26A";
       const setCard = (key, val, unit, status, level, spark) => {
         const valEl = document.getElementById(`sensor-${key}-val`);
@@ -672,11 +746,20 @@
           return;
         }
         liveRows = data.readings || [];
+        syncDeviceDropdown(liveRows);
         updateLiveSensorsPanel(liveRows);
-        draw("today");
+        draw(activeRange);
       } catch (err) {
         tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:26px;">Backend server is not running on port 8000.</td></tr>`;
       }
+    }
+
+    if (deviceSelect) {
+      deviceSelect.addEventListener("change", () => {
+        selectedDeviceCode = deviceSelect.value;
+        updateLiveSensorsPanel(liveRows);
+        draw(activeRange);
+      });
     }
 
     filterGroup.querySelectorAll("button").forEach((btn) => {
@@ -688,6 +771,7 @@
     });
 
     loadReadings();
+    setInterval(loadReadings, 8000);
   }
 
   /* ------------------------------------------------------------------------

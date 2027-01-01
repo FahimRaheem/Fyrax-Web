@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-  <link rel="stylesheet" href="css/style.css?v=63" />
+  <link rel="stylesheet" href="css/style.css?v=67" />
   <meta name="theme-color" content="#2563EB" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icons/logo-mark.svg" />
@@ -70,7 +70,15 @@
 
     <!-- Live Risk & Sensors Section -->
     <div class="dash-section dash-sec-sensors" style="margin-top:0;margin-bottom:24px;">
-      <div class="dash-section-label"><span class="dash-section-dot"></span>Live Risk &amp; Sensors</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div class="dash-section-label" style="margin-bottom:0;"><span class="dash-section-dot"></span>Live Risk &amp; Sensors</div>
+          <span id="liveDeviceBadge" class="risk-pill risk-low" style="font-size:0.76rem;">Waiting for device data...</span>
+        </div>
+        <select id="readingsDeviceSelect" class="select" aria-label="Select device to inspect" style="width:auto;min-width:210px;height:36px;padding:4px 32px 4px 12px;font-size:0.82rem;">
+          <option value="auto">Auto (Highest Risk Device)</option>
+        </select>
+      </div>
       <section class="grid grid-gauge" aria-label="Fire risk gauge and live sensors">
       <div class="card gauge-card tone-sky">
         <div class="card-header" style="width:100%;margin-bottom:4px;">
@@ -218,6 +226,6 @@
     </footer>
   </main>
 
-  <script src="js/app.js?v=63" defer></script>
+  <script src="js/app.js?v=67" defer></script>
 </body>
 </html>
