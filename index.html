@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-  <link rel="stylesheet" href="css/style.css?v=63" />
+  <link rel="stylesheet" href="css/style.css?v=64" />
   <meta name="theme-color" content="#2563EB" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icons/logo-mark.svg" />
@@ -66,55 +66,116 @@
 
     <div class="auth-panel">
       <main class="auth-card">
-        <h1>Welcome back</h1>
-        <p class="auth-subtitle">Sign in to monitor live fire risk and remote alerts.</p>
+        <div id="loginView">
+          <h1>Welcome back</h1>
+          <p class="auth-subtitle">Sign in to monitor live fire risk and remote alerts.</p>
 
-        <div class="role-switch" id="loginRoleSwitch" role="tablist" aria-label="Account type">
-          <button type="button" class="role-btn active" data-role="admin" role="tab" aria-selected="true">Admin</button>
-          <button type="button" class="role-btn" data-role="user" role="tab" aria-selected="false">Users</button>
+          <div class="role-switch" id="loginRoleSwitch" role="tablist" aria-label="Account type">
+            <button type="button" class="role-btn active" data-role="admin" role="tab" aria-selected="true">Admin</button>
+            <button type="button" class="role-btn" data-role="user" role="tab" aria-selected="false">Users</button>
+          </div>
+
+          <form id="loginForm" autocomplete="on">
+            <div class="form-group">
+              <label for="loginEmail">Email address</label>
+              <input class="input" id="loginEmail" name="email" type="email" placeholder="example@fyrax.lk" required />
+            </div>
+
+            <div class="form-group">
+              <div class="pw-label-row">
+                <label for="loginPassword">Password</label>
+                <button type="button" class="text-link-btn" id="forgotPasswordBtn">Forgot password?</button>
+              </div>
+              <div class="pw-wrap">
+                <input class="input" id="loginPassword" name="password" type="password" placeholder="Enter your password" required />
+                <button type="button" class="pw-toggle" data-target="loginPassword" aria-label="Show password">
+                  <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                  <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/>
+                    <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/>
+                    <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/>
+                    <path d="m2 2 20 20"/>
+                  </svg>
+                </button>
+              </div>
+              <p class="field-error" id="loginPasswordError" aria-live="polite"></p>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">
+              Sign in
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+              </svg>
+            </button>
+          </form>
+
+          <div class="auth-footer">
+            New to Fyrax? <a href="register.html"><strong>Create an account</strong></a>
+          </div>
         </div>
 
-        <form id="loginForm" autocomplete="on">
-          <div class="form-group">
-            <label for="loginEmail">Email address</label>
-            <input class="input" id="loginEmail" name="email" type="email" placeholder="example@fyrax.lk" required />
-          </div>
+        <!-- Forgot Password & OTP Reset View -->
+        <div id="forgotView" style="display:none;">
+          <h1>Reset password</h1>
+          <p class="auth-subtitle" id="forgotSubtitle">Enter your registered email to receive a 6-digit verification code.</p>
 
-          <div class="form-group">
-            <label for="loginPassword">Password</label>
-            <div class="pw-wrap">
-              <input class="input" id="loginPassword" name="password" type="password" placeholder="Enter your password" required />
-              <button type="button" class="pw-toggle" data-target="loginPassword" aria-label="Show password">
-                <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
-                  <circle cx="12" cy="12" r="3"/>
-                </svg>
-                <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/>
-                  <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/>
-                  <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/>
-                  <path d="m2 2 20 20"/>
-                </svg>
-              </button>
+          <form id="forgotRequestForm">
+            <div class="form-group">
+              <label for="resetEmail">Registered email address</label>
+              <input class="input" id="resetEmail" type="email" placeholder="owner@example.com" required />
             </div>
-            <p class="field-error" id="loginPasswordError" aria-live="polite"></p>
+            <p class="field-error" id="forgotStatusMsg" aria-live="polite"></p>
+            <button type="submit" class="btn btn-primary btn-block" id="sendResetCodeBtn">Send reset code</button>
+          </form>
+
+          <form id="resetConfirmForm" style="display:none;">
+            <div class="form-group">
+              <label for="resetCode">6-digit verification code</label>
+              <input class="input mono" id="resetCode" type="text" inputmode="numeric" maxlength="6" placeholder="e.g. 482910" required />
+            </div>
+
+            <div class="form-group">
+              <label for="resetNewPassword">New password</label>
+              <div class="pw-wrap">
+                <input class="input" id="resetNewPassword" type="password" placeholder="At least 6 characters" minlength="6" required />
+                <button type="button" class="pw-toggle" data-target="resetNewPassword" aria-label="Show password">
+                  <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                  <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/>
+                    <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/>
+                    <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/>
+                    <path d="m2 2 20 20"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="resetConfirmPassword">Confirm new password</label>
+              <input class="input" id="resetConfirmPassword" type="password" placeholder="Re-enter new password" minlength="6" required />
+              <p class="field-error" id="resetConfirmError" aria-live="polite"></p>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" id="confirmResetBtn">Update password</button>
+            <div style="text-align:center;margin-top:10px;">
+              <button type="button" class="text-link-btn" id="resendResetCodeBtn">Resend code</button>
+            </div>
+          </form>
+
+          <div class="auth-footer">
+            <button type="button" class="text-link-btn" id="backToLoginBtn">&larr; Back to sign in</button>
           </div>
-
-          <button type="submit" class="btn btn-primary btn-block">
-            Sign in
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
-            </svg>
-          </button>
-        </form>
-
-        <div class="auth-footer">
-          New to Fyrax? <a href="register.html"><strong>Create an account</strong></a>
         </div>
       </main>
     </div>
   </div>
 
-  <script src="js/app.js?v=63" defer></script>
+  <script src="js/app.js?v=64" defer></script>
 </body>
 </html>

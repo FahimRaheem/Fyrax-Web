@@ -1924,6 +1924,170 @@
           showToast("Backend server is not running on port 8000.");
         }
       });
+
+      // Forgot password & 6-digit email OTP reset flow
+      const loginView = document.getElementById("loginView");
+      const forgotView = document.getElementById("forgotView");
+      const forgotBtn = document.getElementById("forgotPasswordBtn");
+      const backBtn = document.getElementById("backToLoginBtn");
+      const forgotSubtitle = document.getElementById("forgotSubtitle");
+      const forgotRequestForm = document.getElementById("forgotRequestForm");
+      const resetConfirmForm = document.getElementById("resetConfirmForm");
+      const resetEmailEl = document.getElementById("resetEmail");
+      const forgotStatusMsg = document.getElementById("forgotStatusMsg");
+      const sendResetCodeBtn = document.getElementById("sendResetCodeBtn");
+      const resetCodeEl = document.getElementById("resetCode");
+      const resetNewPwEl = document.getElementById("resetNewPassword");
+      const resetConfirmPwEl = document.getElementById("resetConfirmPassword");
+      const resetConfirmError = document.getElementById("resetConfirmError");
+      const confirmResetBtn = document.getElementById("confirmResetBtn");
+      const resendResetCodeBtn = document.getElementById("resendResetCodeBtn");
+
+      let activeResetEmail = "";
+
+      const showForgotView = () => {
+        if (loginView) loginView.style.display = "none";
+        if (forgotView) forgotView.style.display = "";
+        if (forgotRequestForm) forgotRequestForm.style.display = "";
+        if (resetConfirmForm) resetConfirmForm.style.display = "none";
+        if (forgotSubtitle) forgotSubtitle.textContent = "Enter your registered email to receive a 6-digit verification code.";
+        if (forgotStatusMsg) forgotStatusMsg.textContent = "";
+        if (resetConfirmError) resetConfirmError.textContent = "";
+        if (resetEmailEl && loginEmail && loginEmail.value.trim()) {
+          resetEmailEl.value = loginEmail.value.trim();
+        }
+        if (resetEmailEl) resetEmailEl.focus();
+      };
+
+      const showLoginView = () => {
+        if (forgotView) forgotView.style.display = "none";
+        if (loginView) loginView.style.display = "";
+        if (loginPassword) loginPassword.focus();
+      };
+
+      if (forgotBtn) forgotBtn.addEventListener("click", showForgotView);
+      if (backBtn) backBtn.addEventListener("click", showLoginView);
+
+      async function requestResetCode(emailToReset) {
+        if (forgotStatusMsg) forgotStatusMsg.textContent = "";
+        if (resetConfirmError) resetConfirmError.textContent = "";
+        if (sendResetCodeBtn) {
+          sendResetCodeBtn.disabled = true;
+          sendResetCodeBtn.textContent = "Sending code...";
+        }
+        try {
+          const res = await fetch(`${API_BASE}/api/forgot-password`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: emailToReset })
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            const msg = data.detail || "Could not send reset code.";
+            if (forgotStatusMsg) forgotStatusMsg.textContent = msg;
+            showToast(msg);
+            return false;
+          }
+          activeResetEmail = emailToReset;
+          if (forgotRequestForm) forgotRequestForm.style.display = "none";
+          if (resetConfirmForm) resetConfirmForm.style.display = "";
+          if (forgotSubtitle) forgotSubtitle.textContent = `Enter the 6-digit code sent to ${emailToReset} and choose a new password.`;
+          showToast(data.message || "Reset code sent to your email");
+          if (resetCodeEl) {
+            resetCodeEl.value = "";
+            resetCodeEl.focus();
+          }
+          return true;
+        } catch (err) {
+          const msg = "Could not reach backend server.";
+          if (forgotStatusMsg) forgotStatusMsg.textContent = msg;
+          showToast(msg);
+          return false;
+        } finally {
+          if (sendResetCodeBtn) {
+            sendResetCodeBtn.disabled = false;
+            sendResetCodeBtn.textContent = "Send reset code";
+          }
+        }
+      }
+
+      if (forgotRequestForm && resetEmailEl) {
+        forgotRequestForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const emailVal = resetEmailEl.value.trim().toLowerCase();
+          if (!emailVal || !emailVal.includes("@")) {
+            if (forgotStatusMsg) forgotStatusMsg.textContent = "Please enter a valid email address.";
+            resetEmailEl.focus();
+            return;
+          }
+          await requestResetCode(emailVal);
+        });
+      }
+
+      if (resendResetCodeBtn) {
+        resendResetCodeBtn.addEventListener("click", async () => {
+          if (!activeResetEmail) return;
+          await requestResetCode(activeResetEmail);
+        });
+      }
+
+      if (resetConfirmForm) {
+        resetConfirmForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if (resetConfirmError) resetConfirmError.textContent = "";
+          const code = (resetCodeEl?.value || "").trim();
+          const newPw = resetNewPwEl?.value || "";
+          const confirmPw = resetConfirmPwEl?.value || "";
+
+          if (code.length !== 6) {
+            if (resetConfirmError) resetConfirmError.textContent = "Please enter the 6-digit verification code.";
+            resetCodeEl?.focus();
+            return;
+          }
+          if (newPw.length < 6) {
+            if (resetConfirmError) resetConfirmError.textContent = "Password must be at least 6 characters.";
+            resetNewPwEl?.focus();
+            return;
+          }
+          if (newPw !== confirmPw) {
+            if (resetConfirmError) resetConfirmError.textContent = "Passwords do not match.";
+            resetConfirmPwEl?.focus();
+            return;
+          }
+
+          if (confirmResetBtn) {
+            confirmResetBtn.disabled = true;
+            confirmResetBtn.textContent = "Updating...";
+          }
+          try {
+            const res = await fetch(`${API_BASE}/api/reset-password`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email: activeResetEmail, code, new_password: newPw })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+              const msg = data.detail || "Could not reset password.";
+              if (resetConfirmError) resetConfirmError.textContent = msg;
+              return;
+            }
+            if (resetNewPwEl) resetNewPwEl.value = "";
+            if (resetConfirmPwEl) resetConfirmPwEl.value = "";
+            if (resetCodeEl) resetCodeEl.value = "";
+            if (loginEmail) loginEmail.value = activeResetEmail;
+            if (loginPassword) loginPassword.value = "";
+            showLoginView();
+            showToast("Password updated! Please sign in with your new password.");
+          } catch (err) {
+            if (resetConfirmError) resetConfirmError.textContent = "Could not reach backend server.";
+          } finally {
+            if (confirmResetBtn) {
+              confirmResetBtn.disabled = false;
+              confirmResetBtn.textContent = "Update password";
+            }
+          }
+        });
+      }
     }
 
     const regForm = document.getElementById("registerForm");
